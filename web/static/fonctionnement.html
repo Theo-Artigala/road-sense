@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fonctionnement — RoadSense</title>
+  <meta name="description" content="Comment RoadSense reconnaît un panneau : du flux caméra au verdict, et comment utiliser le site et l'API.">
+  <meta name="theme-color" content="#1e1f22">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231e1f22'/%3E%3Cpath d='M13 29V13H9l7-10 7 10h-4v16z' fill='%23f2c21b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="f-droit" viewBox="0 0 24 64"><path d="M8 64V22H2l10-22 10 22h-6v42z" fill="currentColor"/></symbol>
+    <symbol id="i-fleche" viewBox="0 0 20 20"><path d="M3 10h12M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  </svg>
+
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <div class="progression" aria-hidden="true"></div>
+
+  <header class="entete">
+    <div class="barre">
+      <a class="logo" href="/" aria-label="RoadSense, accueil">
+        <svg viewBox="0 0 24 64" aria-hidden="true"><use href="#f-droit"/></svg>
+        <span class="peint">Road<span>Sense</span></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="/">Accueil</a>
+        <a href="/fonctionnement" aria-current="page">Fonctionnement</a>
+        <a href="/impact">Impact</a>
+        <a href="/demo">Démo</a>
+        <a class="bouton bouton-petit" href="/inscription" data-aimant>Obtenir une clé</a>
+      </nav>
+      <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="nav"><span></span><span></span><span class="sr-only">Menu</span></button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="page-tete" data-theme="nuit">
+      <div class="page-tete-deco" aria-hidden="true">
+        <div data-rotation="-0.2" style="width:100%;height:100%">
+          <!-- panneau « carrefour à sens giratoire », dessiné en SVG -->
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="47" fill="#1b4b96" stroke="#f2f0e9" stroke-width="3"/>
+            <g id="fleche-giratoire" fill="#f2f0e9">
+              <path d="M50 22A28 28 0 0 0 22.4 45.1" fill="none" stroke="#f2f0e9" stroke-width="8"/>
+              <path d="M14.6 42.6 30.2 45.6 21.6 55.4Z"/>
+            </g>
+            <use href="#fleche-giratoire" transform="rotate(120 50 50)"/>
+            <use href="#fleche-giratoire" transform="rotate(240 50 50)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="contenu">
+        <h1 class="lignes"><span class="peint">Comment</span><span class="peint">ça marche</span></h1>
+        <p class="chapeau">Du flux de la caméra au nom du panneau : suivez une image pas à pas. Puis voyez comment utiliser ce site et l'API.</p>
+      </div>
+    </section>
+
+    <!-- Le trajet d'une image, en défilement horizontal -->
+    <section class="horizontal trajet" id="trajet" data-epingle data-theme="nuit" style="height: 620vh" aria-labelledby="titre-trajet">
+      <div class="horizontal-collant">
+        <div class="horizontal-tete contenu">
+          <h2 id="titre-trajet" class="titre-section"><span class="peint">Le trajet d'une image</span></h2>
+        </div>
+        <ol class="piste" style="list-style:none; margin:0">
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-camera"><span class="mat"></span><img src="/static/img/exemples/classe_14.png" alt="" width="64" height="64" loading="lazy"></div>
+            </div>
+            <div><span class="etape-num">Étape 1</span><h3>La caméra filme la route</h3>
+              <p>Le véhicule voit une scène complète : la chaussée, le décor, parfois plusieurs panneaux.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-camera"><span class="mat"></span><img src="/static/img/exemples/classe_14.png" alt="" width="64" height="64" loading="lazy"></div>
+              <span class="vue-boite"></span>
+            </div>
+            <div><span class="etape-num">Étape 2</span><h3>Un détecteur repère le panneau</h3>
+              <p>Cette brique n'est pas la nôtre : un détecteur entoure chaque panneau d'une boîte.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-recadrage"><img src="/static/img/exemples/classe_14.png" alt="" width="64" height="64" loading="lazy"></div>
+            </div>
+            <div><span class="etape-num">Étape 3</span><h3>Le panneau est recadré</h3>
+              <p>Le carré découpé autour du panneau devient l'entrée de RoadSense, comme les images du jeu GTSRB.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-pixels"><canvas id="pixellisation" width="128" height="128"></canvas><output id="resolution">128 × 128</output></div>
+            </div>
+            <div><span class="etape-num">Étape 4</span><h3>Réduction en 32 × 32 pixels</h3>
+              <p>Comme pendant l'entraînement, l'image est redimensionnée en 32 × 32 puis normalisée. Le modèle ne voit que ça.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-cnn">
+                <span class="couche"><span>32 filtres<br>16 × 16</span></span>
+                <span class="couche"><span>64 filtres<br>8 × 8</span></span>
+                <span class="couche"><span>128 filtres<br>4 × 4</span></span>
+              </div>
+            </div>
+            <div><span class="etape-num">Étape 5</span><h3>Trois blocs convolutifs</h3>
+              <p>Chaque bloc enchaîne convolution 3 × 3, normalisation, ReLU et max-pooling. Deux couches denses (256 puis 43) concluent.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-probas">
+                <div class="proba" style="--v:1"><span>Stop</span><b>&gt; 99,99 %</b><i></i></div>
+                <div class="proba" style="--v:0.004"><span>Limitation 30 km/h</span><b>0,0002 %</b><i></i></div>
+                <div class="proba" style="--v:0.003"><span>Limitation 50 km/h</span><b>&lt; 0,0001 %</b><i></i></div>
+                <div class="proba" style="--v:0.003"><span>Limitation 20 km/h</span><b>&lt; 0,0001 %</b><i></i></div>
+                <div class="proba" style="--v:0.002"><span>Travaux</span><b>&lt; 0,0001 %</b><i></i></div>
+              </div>
+            </div>
+            <div><span class="etape-num">Étape 6</span><h3>43 probabilités</h3>
+              <p>Un softmax donne une probabilité par classe. Sur ce panneau Stop, le modèle n'a aucun doute.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-verdict-fond">Verdict</div>
+              <div class="vue-verdict">
+                <img src="/static/img/exemples/classe_14.png" alt="" width="64" height="64" loading="lazy">
+                <strong>Stop</strong>
+                <span>Classe 14 · &gt; 99,99 %</span>
+              </div>
+            </div>
+            <div><span class="etape-num">Étape 7</span><h3>Le verdict</h3>
+              <p>La classe la plus probable, son nom et la confiance sont renvoyés au système du véhicule, en quelques millisecondes.</p></div>
+          </li>
+          <li class="etape">
+            <div class="etape-visuel" aria-hidden="true">
+              <div class="vue-probas">
+                <div class="proba" style="--v:0.4687"><span>Débouché de cyclistes</span><b>46,87 %</b><i></i></div>
+                <div class="proba" style="--v:0.4644"><span>Endroit fréquenté par les enfants</span><b>46,44 %</b><i></i></div>
+                <div class="proba" style="--v:0.0415"><span>Chaussée rétrécie par la droite</span><b>4,15 %</b><i></i></div>
+                <div class="proba" style="--v:0.018"><span>Risque de neige ou de verglas</span><b>1,80 %</b><i></i></div>
+              </div>
+            </div>
+            <div><span class="etape-num">Et quand il hésite ?</span><h3>La confiance le dit</h3>
+              <p>Sur l'exemple « enfants », le modèle se trompe de peu : 46,87 % contre 46,44 %. La démo signale cette confiance faible.</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Mode d'emploi du site -->
+    <section class="section" data-theme="blanc" aria-labelledby="titre-usages">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-usages" class="titre-section"><span class="peint">Le site, mode d'emploi</span></h2>
+          <p class="chapeau">Trois façons d'essayer RoadSense, de la plus rapide à la plus complète.</p>
+        </div>
+        <ul class="usages" style="margin-top: 2.5rem">
+          <li data-reveal style="--i:0">
+            <a class="usage" href="/demo">
+              <h3><span class="peint">La démo</span></h3>
+              <p>Glissez une image ou cliquez sur un exemple : le site montre ce que voit le modèle et ce qu'il répond.</p>
+              <span class="usage-fleche" aria-hidden="true"><svg><use href="#i-fleche"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--i:1">
+            <a class="usage" href="/inscription">
+              <h3><span class="peint">L'inscription</span></h3>
+              <p>Choisissez une offre, laissez vos coordonnées et recevez immédiatement une clé API de test.</p>
+              <span class="usage-fleche" aria-hidden="true"><svg><use href="#i-fleche"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--i:2">
+            <a class="usage" href="#api">
+              <h3><span class="peint">L'API</span></h3>
+              <p>Avec votre clé, envoyez vos propres images depuis votre code et recevez la réponse en JSON.</p>
+              <span class="usage-fleche" aria-hidden="true"><svg><use href="#i-fleche"/></svg></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- L'API -->
+    <section class="section" id="api" data-theme="nuit" aria-labelledby="titre-api">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-api" class="titre-section"><span class="peint">L'API en 30 secondes</span></h2>
+        </div>
+        <div class="deux-colonnes">
+          <div data-reveal>
+            <table class="points-api">
+              <thead><tr><th>Point d'accès</th><th>Rôle</th></tr></thead>
+              <tbody>
+                <tr><td><span class="methode">POST</span><code>/api/predict</code></td><td>Classe une image (champ « image », 5 Mo maximum).</td></tr>
+                <tr><td><span class="methode">POST</span><code>/api/inscription</code></td><td>Crée une clé de test.</td></tr>
+                <tr><td><span class="methode">GET</span><code>/api/cle</code></td><td>Vérifie une clé (en-tête <code>X-API-Key</code>).</td></tr>
+                <tr><td><span class="methode">GET</span><code>/api/health</code></td><td>Le serveur répond et le modèle est chargé.</td></tr>
+              </tbody>
+            </table>
+            <p class="chapeau">L'en-tête <code>X-API-Key</code> est facultatif pour la démo. S'il est fourni, la clé doit être valide, sinon la réponse est une erreur 401.</p>
+          </div>
+          <div data-reveal style="--i:1">
+            <figure class="code">
+              <figcaption class="code-tete">Requête<button class="bouton-copier" type="button" data-copier="#code-requete"><span class="avant">Copier</span><span class="ok">Copié</span></button></figcaption>
+              <pre id="code-requete"><span class="c-com"># remplacez rs_test_… par votre clé</span>
+curl -X POST http://127.0.0.1:8000/api/predict \
+  -H <span class="c-chaine">"X-API-Key: rs_test_…"</span> \
+  -F <span class="c-chaine">"image=@panneau.png"</span></pre>
+            </figure>
+            <figure class="code">
+              <figcaption class="code-tete">Réponse</figcaption>
+              <pre>{
+  <span class="c-cle">"classe"</span>: <span class="c-nombre">14</span>,
+  <span class="c-cle">"nom"</span>: <span class="c-chaine">"Stop"</span>,
+  <span class="c-cle">"confiance"</span>: <span class="c-nombre">1.0</span>,
+  <span class="c-cle">"latence_ms"</span>: <span class="c-nombre">1.29</span>,
+  <span class="c-cle">"top5"</span>: [ { <span class="c-cle">"classe"</span>: <span class="c-nombre">14</span>, <span class="c-cle">"nom"</span>: <span class="c-chaine">"Stop"</span>, … }, … ]
+}</pre>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limite -->
+    <section class="section-serree" data-theme="chantier" aria-label="Limite assumée">
+      <div class="contenu">
+        <div class="limite" data-reveal>
+          <p><strong>Limite assumée.</strong> Notre modèle est entraîné sur GTSRB, qui contient uniquement des panneaux
+            déjà recadrés. Il ne localise pas les panneaux dans une image complète : il a besoin d'un détecteur en amont.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section appel" data-theme="nuit" aria-labelledby="titre-appel">
+      <div class="contenu">
+        <h2 id="titre-appel" class="lignes" data-reveal="peindre"><span class="peint">À vous</span><span class="peint">de tester.</span></h2>
+        <div class="actions" data-reveal style="--i:2">
+          <a class="bouton" href="/demo" data-aimant>Essayer la démo <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          <a class="bouton bouton-contour" href="/inscription" data-aimant>Obtenir une clé API</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="pied-interieur">
+      <div>
+        <nav class="pied-nav" aria-label="Pied de page">
+          <a href="/">Accueil</a><a href="/fonctionnement">Fonctionnement</a><a href="/impact">Impact</a><a href="/demo">Démo</a><a href="/inscription">Inscription</a>
+        </nav>
+        <p style="margin-top: 1.5rem">RoadSense — projet fictif réalisé dans le cadre du cours Numérique Durable (EFREI, 2026-2027).</p>
+        <p>Données : GTSRB, Institut für Neuroinformatik, Ruhr-Universität Bochum.</p>
+      </div>
+    </div>
+    <div class="pied-geant" aria-hidden="true">RoadSense</div>
+  </footer>
+
+  <script src="/static/mouvement.js"></script>
+  <script src="/static/fonctionnement.js"></script>
+</body>
+</html>

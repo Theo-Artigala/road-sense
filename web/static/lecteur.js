@@ -1,6 +1,5 @@
-// Le « lecteur » : montre ce que voit le modèle (l'image réduite en 32 × 32),
-// puis peint le résultat. Utilisé sur l'accueil (lecture automatique d'exemples)
-// et sur la page démo (résultats envoyés par l'API). JavaScript pur, sans librairie.
+// Le « lecteur » de la page démo : montre ce que voit le modèle (l'image réduite
+// en 32 × 32), puis peint le résultat renvoyé par l'API. JavaScript pur.
 
 const MOUVEMENT_REDUIT = window.matchMedia("(prefers-reduced-motion: reduce)");
 const DUREE_BALAYAGE = 700; // doit correspondre à la transition CSS de .lecteur-pixels
@@ -11,6 +10,7 @@ const image_suivante = () => new Promise((r) => requestAnimationFrame(() => requ
 
 function formaterPourcentage(valeur) {
   if (valeur >= 0.99995) return "> 99,99 %";
+  if (valeur < 0.0001) return "< 0,01 %";
   return (valeur * 100).toFixed(2).replace(".", ",") + " %";
 }
 
@@ -131,7 +131,10 @@ class Lecteur {
       <p class="resultat-nom">${echapper(r.nom)}</p>
       <p class="resultat-meta">${meta.join("")}</p>
       <div class="jauge" role="meter" aria-label="Confiance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.confiance * 100)}"><i style="--c:${r.confiance}"></i></div>
-      ${alerte}`;
+      ${alerte}
+      ${r.top5 ? `<p class="top5-titre">Les 5 classes les plus probables</p><ol class="top5">${r.top5
+        .map((t, i) => `<li style="--i:${i}"><span>${echapper(t.nom)}</span><b>${formaterPourcentage(t.confiance)}</b><i style="--v:${t.confiance}"></i></li>`)
+        .join("")}</ol>` : ""}`;
   }
 
   remplirErreur(message) {
@@ -145,78 +148,3 @@ function echapper(texte) {
 }
 
 window.Lecteur = Lecteur;
-
-// ---------------------------------------------------------------------------
-// Accueil : lecture automatique de 8 images de test.
-// Résultats réels du modèle (python -m src.predict), figés ici pour ne pas
-// solliciter le serveur à chaque visite.
-// ---------------------------------------------------------------------------
-const EXEMPLES_ACCUEIL = [
-  { f: "14", classe: 14, nom: "Stop", confiance: 1 },
-  { f: "01", classe: 1, nom: "Limitation de vitesse 30 km/h", confiance: 1 },
-  { f: "40", classe: 40, nom: "Carrefour à sens giratoire", confiance: 1 },
-  { f: "28", classe: 29, nom: "Débouché de cyclistes", confiance: 0.4687, attendu: "Endroit fréquenté par les enfants" },
-  { f: "13", classe: 13, nom: "Cédez le passage", confiance: 1 },
-  { f: "25", classe: 25, nom: "Travaux", confiance: 1 },
-  { f: "33", classe: 33, nom: "Tourner à droite", confiance: 1 },
-  { f: "17", classe: 17, nom: "Sens interdit", confiance: 1 },
-];
-
-const PAUSE_ENTRE_LECTURES = 2600;
-
-function demarrerAccueil(racine) {
-  const lecteur = new Lecteur(racine);
-  const bouton = document.getElementById("lecteur-pause");
-  let index = 0;
-  let enPause = MOUVEMENT_REDUIT.matches; // pas de lecture automatique si mouvement réduit
-  let visible = true;
-  let minuteur = null;
-
-  const premier = EXEMPLES_ACCUEIL[0];
-  lecteur.afficherDirectement(`/static/img/exemples/classe_${premier.f}.png`, racine.querySelector(".lecteur-source").alt, premier);
-
-  function planifier() {
-    clearTimeout(minuteur);
-    if (enPause || !visible || document.hidden) return;
-    minuteur = setTimeout(suivant, PAUSE_ENTRE_LECTURES);
-  }
-
-  async function suivant() {
-    index = (index + 1) % EXEMPLES_ACCUEIL.length;
-    const ex = EXEMPLES_ACCUEIL[index];
-    const verite = ex.attendu || ex.nom;
-    await lecteur.lire({
-      url: `/static/img/exemples/classe_${ex.f}.png`,
-      alt: `Panneau ${verite}, image du jeu de test GTSRB`,
-      obtenirResultat: () => Promise.resolve(ex),
-    });
-    planifier();
-  }
-
-  function majBouton() {
-    bouton.querySelector("use").setAttribute("href", enPause ? "#i-lecture" : "#i-pause");
-    bouton.querySelector("span").textContent = enPause ? "Lecture" : "Pause";
-    bouton.setAttribute("aria-label", enPause ? "Reprendre la lecture des exemples" : "Mettre en pause la lecture des exemples");
-  }
-
-  bouton.hidden = false;
-  majBouton();
-  bouton.addEventListener("click", () => {
-    enPause = !enPause;
-    majBouton();
-    if (enPause) clearTimeout(minuteur);
-    else suivant();
-  });
-
-  // on arrête la boucle quand le lecteur sort de l'écran ou que l'onglet est caché
-  new IntersectionObserver(([entree]) => {
-    visible = entree.isIntersecting;
-    planifier();
-  }).observe(racine);
-  document.addEventListener("visibilitychange", planifier);
-
-  planifier();
-}
-
-const lecteurAccueil = document.getElementById("lecteur-accueil");
-if (lecteurAccueil) demarrerAccueil(lecteurAccueil);

@@ -8,29 +8,22 @@
   <meta name="theme-color" content="#1e1f22">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231e1f22'/%3E%3Cpath d='M13 29V13H9l7-10 7 10h-4v16z' fill='%23f2c21b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<!--
-THESIS: la page est la chaussée que lit la caméra ; le marquage au sol porte la structure. Refuse le héros SaaS + grille de cartes et le tableau de bord néon.
-OWN-WORLD: enrobé graphite granuleux, peinture routière blanche mate, jaune de chantier ; lettrage système étiré en hauteur comme les mots peints au sol ; lignes discontinues, ligne d'arrêt, zone hachurée, passage piéton, flèches de marquage.
-STORY: le visiteur voit le modèle lire de vrais panneaux en 32×32, comprend la brique qu'il achète, croit les chiffres mesurés, puis teste la démo.
-FIRST VIEWPORT: titre peint sur toute la largeur ; dessous, texte et bouton « Essayer la démo » à gauche, lecteur animé (image → vue 32×32 → résultat réel) à droite.
-FORM: marquage routier sur enrobé, candidat 4 de la liste, clé b0012e38.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
--->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="f-droit" viewBox="0 0 24 64"><path d="M8 64V22H2l10-22 10 22h-6v42z" fill="currentColor"/></symbol>
     <symbol id="f-droite" viewBox="0 0 30 64"><path d="M5 64V30c0-8 5-13 13-13h1V8l11 14-11 14v-9h-1c-3 0-5 2-5 5v32z" fill="currentColor"/></symbol>
     <symbol id="f-gauche" viewBox="0 0 30 64"><path d="M25 64V30c0-8-5-13-13-13h-1V8L0 22l11 14v-9h1c3 0 5 2 5 5v32z" fill="currentColor"/></symbol>
     <symbol id="f-droit-droite" viewBox="0 0 34 64"><path d="M5 64V22H0l9-22 9 22h-5v9c3-3 6-4 9-4h1v-8l11 13-11 13v-8h-1c-5 0-9 3-9 8v19z" fill="currentColor"/></symbol>
     <symbol id="i-fleche" viewBox="0 0 20 20"><path d="M3 10h12M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 12 12"><path d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" fill="currentColor"/></symbol>
-    <symbol id="i-lecture" viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></symbol>
-    <symbol id="i-alerte" viewBox="0 0 20 20"><path d="M10 2 19 18H1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8v4.5M10 14.6v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-puce" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-api" viewBox="0 0 24 24"><path d="M8 5 3 12l5 7M16 5l5 7-5 7M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
+    <symbol id="i-reglage" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
   </svg>
 
   <a class="evitement" href="#contenu">Aller au contenu</a>
-  <div class="axe" aria-hidden="true"></div>
+  <div class="progression" aria-hidden="true"></div>
 
   <header class="entete">
     <div class="barre">
@@ -38,210 +31,247 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <svg viewBox="0 0 24 64" aria-hidden="true"><use href="#f-droit"/></svg>
         <span class="peint">Road<span>Sense</span></span>
       </a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="/" aria-current="page">Présentation</a>
-        <a href="/demo">Démo client</a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="/" aria-current="page">Accueil</a>
+        <a href="/fonctionnement">Fonctionnement</a>
+        <a href="/impact">Impact</a>
+        <a href="/demo">Démo</a>
+        <a class="bouton bouton-petit" href="/inscription" data-aimant>Obtenir une clé</a>
       </nav>
+      <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="nav"><span></span><span></span><span class="sr-only">Menu</span></button>
     </div>
   </header>
 
   <main id="contenu">
-    <section class="accueil" aria-labelledby="titre">
-      <h1 id="titre">
-        <span class="peint">Lire la route,</span>
-        <span class="suite"><span class="peint">panneau par</span> <span class="peint jaune">panneau.</span></span>
-      </h1>
-
-      <div class="accueil-corps">
-        <div class="accueil-texte">
-          <p>RoadSense est une start-up B2B qui fournit un <strong>module de classification de panneaux routiers</strong>
-            pour les systèmes d'aide à la conduite (ADAS) et les véhicules autonomes.</p>
-          <p>Notre réseau de neurones convolutif (CNN) reconnaît <strong>43 types de panneaux</strong> à partir d'une image
-            recadrée, en quelques millisecondes.</p>
-          <div class="actions">
-            <a class="bouton" href="/demo">Essayer la démo <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
-            <a class="lien-fleche" href="#chiffres">Voir les chiffres</a>
-          </div>
-        </div>
-
-        <figure class="lecteur" id="lecteur-accueil" data-phase="resultat">
-          <div class="lecteur-cadre">
-            <img class="lecteur-source" src="/static/img/exemples/classe_14.png" alt="Panneau Stop, image du jeu de test GTSRB" width="64" height="64">
-            <canvas class="lecteur-pixels" width="32" height="32" aria-hidden="true"></canvas>
-            <div class="lecteur-grille" aria-hidden="true"></div>
-            <div class="lecteur-balayage" aria-hidden="true"></div>
-            <span class="lecteur-etiquette" aria-hidden="true">Vue du modèle · 32 × 32 px</span>
-          </div>
-          <figcaption class="lecteur-sortie" aria-live="off">
-            <p class="resultat-nom">Stop</p>
-            <p class="resultat-meta"><span>Classe <b>14</b></span><span>Confiance <b>&gt; 99,99 %</b></span></p>
-            <div class="jauge" aria-hidden="true"><i style="--c:1"></i></div>
-          </figcaption>
-          <div class="lecteur-pied">
-            <p>Résultats réels du modèle sur 8 images de test</p>
-            <button class="bouton-discret" type="button" id="lecteur-pause" hidden>
-              <svg aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span>
-            </button>
-          </div>
-        </figure>
+    <!-- 1. La route : des panneaux défilent et sont lus au passage -->
+    <section class="scene" data-progress="sortie" data-theme="nuit" aria-labelledby="titre">
+      <div class="scene-route" aria-hidden="true">
+        <div class="route-sol"><div class="route-tirets"></div></div>
       </div>
-    </section>
+      <div class="scene-brume" aria-hidden="true"></div>
+      <div class="scene-panneaux" id="scene-panneaux" aria-hidden="true"></div>
+      <div class="scene-ombre" aria-hidden="true"></div>
 
-    <section class="troncon" aria-labelledby="activite">
-      <span class="ligne-arret" aria-hidden="true"></span>
-      <h2 id="activite" class="peint">Notre activité</h2>
-      <p class="chapeau">Dans un véhicule, la chaîne de perception se fait en deux temps : un <em>détecteur</em> repère
-        les panneaux dans l'image de la caméra, puis un <em>classifieur</em> identifie de quel panneau il s'agit.
-        RoadSense fournit cette <strong>seconde brique</strong> : le module de classification, léger et
-        embarquable, qui vient après la détection.</p>
-
-      <ol class="chaine">
-        <li>
-          <span class="qui">Caméra du véhicule</span>
-          <h3>L'image de la route</h3>
-          <p>Une scène complète, avec plusieurs panneaux, des voitures et le décor.</p>
-        </li>
-        <li>
-          <span class="qui">Détecteur</span>
-          <h3>Repère et recadre</h3>
-          <p>Il trouve chaque panneau dans l'image et en découpe un carré.</p>
-        </li>
-        <li class="fleche" aria-hidden="true"><svg><use href="#f-droit"/></svg></li>
-        <li class="nous">
-          <span class="qui">Classifieur RoadSense</span>
-          <h3>Identifie le panneau</h3>
-          <p>Il reçoit le carré redimensionné en <strong>32 × 32 pixels</strong> et renvoie la classe parmi 43, avec sa confiance.</p>
-          <p class="chaine-sortie"><img src="/static/img/exemples/classe_14.png" alt="" width="40" height="40" loading="lazy"> → « Stop », &gt; 99,99 %</p>
-        </li>
-      </ol>
-
-      <div class="limite">
-        <p><strong>Limite assumée.</strong> Notre modèle est entraîné sur GTSRB, qui contient uniquement des panneaux
-          déjà recadrés. Il ne localise pas les panneaux dans une image complète.</p>
-      </div>
-    </section>
-
-    <section class="troncon" id="chiffres" aria-labelledby="titre-chiffres">
-      <span class="ligne-arret" aria-hidden="true"></span>
-      <h2 id="titre-chiffres" class="peint">Le modèle en chiffres</h2>
-      <p class="chapeau">Un CNN de trois blocs convolutifs, entraîné et évalué sur CPU. Valeurs mesurées sur le jeu de test officiel GTSRB.</p>
-
-      <dl class="fiche">
-        <div><dt>Accuracy sur le test<small>12 630 images jamais vues</small></dt><dd>96,83 %</dd></div>
-        <div><dt>F1 macro<small>moyenne sur les 43 classes</small></dt><dd>95,60 %</dd></div>
-        <div><dt>Paramètres<small>fichier du modèle : 2,5 Mo</small></dt><dd>629 291</dd></div>
-        <div><dt>Latence d'une prédiction<small>image isolée, sur CPU</small></dt><dd>3 à 7 ms</dd></div>
-        <div><dt>Entraînement<small>15 époques, sur CPU</small></dt><dd>13 min 31 s</dd></div>
-        <div><dt>Émissions de l'entraînement<small>CodeCarbon, mix électrique français</small></dt><dd>0,42 g CO2e</dd></div>
-      </dl>
-      <p class="source">Source : <code>results/metrics.json</code>, run du 26/11/2026 sur un Intel Core Ultra 7 155H sans GPU.</p>
-    </section>
-
-    <section class="troncon" aria-labelledby="clients">
-      <span class="ligne-arret" aria-hidden="true"></span>
-      <h2 id="clients" class="peint">Nos clients</h2>
-
-      <ul class="voies">
-        <li>
-          <svg viewBox="0 0 24 64" aria-hidden="true"><use href="#f-droit"/></svg>
-          <h3>Constructeurs automobiles</h3>
-          <p>Intégration dans les calculateurs ADAS de série (reconnaissance des limitations de vitesse, alertes).</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 30 64" aria-hidden="true"><use href="#f-droite"/></svg>
-          <h3>Équipementiers</h3>
-          <p>Fournisseurs de caméras et de calculateurs qui intègrent notre module dans leurs produits.</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 34 64" aria-hidden="true"><use href="#f-droit-droite"/></svg>
-          <h3>Start-ups du véhicule autonome</h3>
-          <p>Une brique de perception prête à l'emploi pour se concentrer sur leur cœur de métier.</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 30 64" aria-hidden="true"><use href="#f-gauche"/></svg>
-          <h3>Navettes et robotaxis</h3>
-          <p>Opérateurs de flottes autonomes en zone urbaine ou sur site fermé.</p>
-        </li>
-      </ul>
-    </section>
-
-    <section class="troncon" aria-labelledby="offre">
-      <span class="ligne-arret" aria-hidden="true"></span>
-      <h2 id="offre" class="peint">Notre offre</h2>
-
-      <ul class="offres">
-        <li>
-          <h3 class="peint">Licence embarquée</h3>
-          <p>Le modèle entraîné, livré pour être exécuté directement dans le véhicule, facturé par véhicule équipé.</p>
-          <span class="unite">Par véhicule</span>
-        </li>
-        <li>
-          <h3 class="peint">API</h3>
-          <p>Une API de classification pour les phases de test et de validation : envoyez une image, recevez la classe et la confiance.</p>
-          <span class="unite">Test et validation</span>
-        </li>
-        <li>
-          <h3 class="peint">Fine-tuning</h3>
-          <p>Adaptation sur mesure du modèle aux panneaux d'autres pays ou aux caméras spécifiques d'un client.</p>
-          <span class="unite">Sur mesure</span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="volume" aria-labelledby="hypothese">
-      <div class="volume-interieur">
-        <span class="ligne-arret" aria-hidden="true"></span>
-        <h2 id="hypothese" class="sr-only">Hypothèse de volume</h2>
-        <p class="volume-chiffre peint" aria-hidden="true">10 000 000</p>
-        <p class="volume-legende"><span class="sr-only">10 millions de </span>véhicules équipés par an, <span>une prédiction comptée par véhicule.</span></p>
-
-        <div class="volume-colonnes">
-          <div>
-            <p>Conformément à l'énoncé du projet, nous retenons <strong>10 000 000 de clients par an avec une prédiction chacun</strong>.
-              Nous l'interprétons comme <strong>10 millions de véhicules équipés par an</strong>, avec
-              <strong>1 prédiction comptée par véhicule</strong>, soit 10 millions de prédictions par an.</p>
-            <p>C'est sur cette base que sont extrapolées l'énergie et les émissions. Ces chiffres ne couvrent que le calcul :
-              ils excluent les postes de travail, les serveurs, le réseau et la fabrication du matériel.</p>
-          </div>
-          <dl class="bilan">
-            <div><dt>Énergie d'inférence par an</dt><dd>0,122 <small>kWh</small></dd></div>
-            <div><dt>Émissions par an</dt><dd>5,0 <small>g CO2e</small></dd></div>
-            <div><dt>Par prédiction</dt><dd>1,2 × 10<sup>−5</sup> <small>Wh</small></dd></div>
-            <div><dt>Avec un entraînement</dt><dd>5,5 <small>g CO2e</small></dd></div>
-          </dl>
+      <div class="scene-texte contenu">
+        <h1 id="titre" class="lignes en-ligne">
+          <span class="peint">Lire la route,</span>
+          <span class="peint">panneau par</span>
+          <span class="peint jaune">panneau.</span>
+        </h1>
+        <p>Le module de classification de panneaux routiers pour l'aide à la conduite (ADAS) et les véhicules autonomes.
+          <strong>43 types de panneaux</strong>, reconnus en quelques millisecondes.</p>
+        <div class="actions">
+          <a class="bouton" href="/demo" data-aimant>Essayer la démo <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          <a class="bouton bouton-contour" href="/inscription" data-aimant>Obtenir une clé API</a>
         </div>
       </div>
+
+      <div class="badge-rond" aria-hidden="true">
+        <div data-rotation="0.18">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="cercle" d="M60,60 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs>
+            <text><textPath href="#cercle" textLength="298" lengthAdjust="spacing">ROADSENSE · 43 PANNEAUX · 96,83 % ·</textPath></text>
+          </svg>
+        </div>
+        <span class="badge-centre"><svg viewBox="0 0 24 64"><use href="#f-droit"/></svg></span>
+      </div>
+
+      <a class="indice-scroll" href="#manifeste"><span>Défiler</span><i></i></a>
     </section>
 
-    <section class="troncon" aria-labelledby="equipe">
-      <span class="ligne-arret" aria-hidden="true"></span>
-      <h2 id="equipe" class="peint">L'équipe</h2>
-      <table class="equipe">
-        <caption>8 personnes au total.</caption>
-        <thead><tr><th scope="col">Rôle</th><th scope="col">Nombre</th><th scope="col">Missions</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Direction générale (CEO)</th><td class="nb">1</td><td>Stratégie, financement, relations constructeurs</td></tr>
-          <tr><th scope="row">Responsable commercial</th><td class="nb">1</td><td>Prospection des constructeurs et équipementiers, contrats de licence</td></tr>
-          <tr><th scope="row">Ingénieurs Machine Learning</th><td class="nb">3</td><td>Données, entraînement, évaluation et fine-tuning des modèles</td></tr>
-          <tr><th scope="row">Développeurs logiciels</th><td class="nb">2</td><td>API, intégration embarquée, site web</td></tr>
-          <tr><th scope="row">Ingénieur DevOps / validation</th><td class="nb">1</td><td>Serveurs, déploiement, tests de conformité</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <div class="arrivee">
-      <p><span class="peint">Envoyez-lui</span> <span class="peint">un panneau.</span></p>
-      <a class="bouton" href="/demo">Essayer la démo <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+    <!-- 2. Rubans de panneaux -->
+    <div class="rubans" aria-hidden="true">
+      <div class="ruban" data-vitesse="1">
+        <div class="ruban-piste">
+          <span>Stop</span><span>Cédez le passage</span><span>Limitation 30 km/h</span><span>Sens interdit</span><span>Travaux</span><span>Carrefour giratoire</span><span>Passage piétons</span><span>Route prioritaire</span><span>Chaussée glissante</span>
+        </div>
+      </div>
+      <div class="ruban ruban-inverse" data-vitesse="0.7">
+        <div class="ruban-piste">
+          <span>96,83 % sur 12 630 images de test</span><span>629 291 paramètres</span><span>2,5 Mo</span><span>32 × 32 pixels</span><span>43 classes</span>
+        </div>
+      </div>
     </div>
+
+    <!-- 3. Manifeste : le texte s'éclaire au fil du scroll -->
+    <section class="manifeste" id="manifeste" data-epingle data-theme="chantier" aria-label="Ce que fait RoadSense">
+      <div class="manifeste-collant contenu">
+        <p class="manifeste-texte" data-mots>Un détecteur repère le panneau. RoadSense dit lequel c'est : 43 types reconnus sur une image de 32 × 32 pixels, avec un modèle de 2,5 Mo.</p>
+        <div class="manifeste-pied">
+          <a class="lien-souligne" href="/fonctionnement">Voir comment ça marche <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. La roue des 43 panneaux -->
+    <section class="roue" id="roue" data-epingle data-theme="bleu" aria-labelledby="titre-roue">
+      <div class="roue-collant">
+        <div class="roue-grille contenu">
+          <div class="roue-info">
+            <h2 id="titre-roue" class="lignes"><span class="peint">43 panneaux,</span><span class="peint">une brique.</span></h2>
+            <p class="chapeau">Faites défiler : la roue passe en revue toutes les classes que le modèle sait reconnaître.</p>
+            <p class="roue-courant" aria-live="off">
+              <span class="roue-numero" id="roue-numero">00</span>
+              <span class="roue-nom" id="roue-nom">Limitation de vitesse 20 km/h</span>
+            </p>
+          </div>
+          <div class="roue-disque" aria-hidden="true">
+            <div class="roue-anneau" id="roue-anneau"></div>
+            <div class="roue-repere"></div>
+            <div class="roue-moyeu"><div><strong>43</strong><span>classes</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Chiffres -->
+    <section class="section" data-theme="nuit" aria-labelledby="titre-chiffres">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-chiffres" class="titre-section"><span class="peint">Le modèle en chiffres</span></h2>
+        </div>
+        <dl class="chiffres">
+          <div class="chiffre" data-reveal style="--i:0"><dt>d'accuracy sur 12 630 images de test jamais vues</dt><dd><span data-compte="96.83" data-decimales="2">96,83</span><small>%</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:1"><dt>paramètres : un modèle de 2,5 Mo, embarquable</dt><dd><span data-compte="629291">629 291</span></dd></div>
+          <div class="chiffre" data-reveal style="--i:2"><dt>de F1 macro, moyenne sur les 43 classes</dt><dd><span data-compte="95.6" data-decimales="2">95,60</span><small>%</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:3"><dt>émis pour tout l'entraînement (CodeCarbon, mix français)</dt><dd><span data-compte="0.42" data-decimales="2">0,42</span><small>g CO2e</small></dd></div>
+        </dl>
+        <p class="chiffres-source">Source : <code>results/metrics.json</code>, run du 26/11/2026 sur CPU (Intel Core Ultra 7 155H).</p>
+      </div>
+    </section>
+
+    <!-- 6. Clients : défilement horizontal -->
+    <section class="horizontal" data-epingle data-theme="blanc" style="height: 320vh" aria-labelledby="titre-clients">
+      <div class="horizontal-collant">
+        <div class="horizontal-tete contenu">
+          <h2 id="titre-clients" class="titre-section"><span class="peint">Nos clients</span></h2>
+          <p class="chapeau">Quatre voies, une même brique de perception.</p>
+        </div>
+        <div class="piste">
+          <article class="voie">
+            <span class="voie-num" aria-hidden="true">01</span>
+            <div class="voie-fleche" style="--r:-60deg" aria-hidden="true"><svg viewBox="0 0 24 64"><use href="#f-droit"/></svg></div>
+            <div><h3>Constructeurs automobiles</h3><p>Intégration dans les calculateurs ADAS de série : reconnaissance des limitations de vitesse, alertes.</p></div>
+          </article>
+          <article class="voie">
+            <span class="voie-num" aria-hidden="true">02</span>
+            <div class="voie-fleche" style="--r:70deg" aria-hidden="true"><svg viewBox="0 0 30 64"><use href="#f-droite"/></svg></div>
+            <div><h3>Équipementiers</h3><p>Fournisseurs de caméras et de calculateurs qui intègrent notre module dans leurs produits.</p></div>
+          </article>
+          <article class="voie">
+            <span class="voie-num" aria-hidden="true">03</span>
+            <div class="voie-fleche" style="--r:-90deg" aria-hidden="true"><svg viewBox="0 0 34 64"><use href="#f-droit-droite"/></svg></div>
+            <div><h3>Start-ups du véhicule autonome</h3><p>Une brique de perception prête à l'emploi pour se concentrer sur leur cœur de métier.</p></div>
+          </article>
+          <article class="voie">
+            <span class="voie-num" aria-hidden="true">04</span>
+            <div class="voie-fleche" style="--r:80deg" aria-hidden="true"><svg viewBox="0 0 30 64"><use href="#f-gauche"/></svg></div>
+            <div><h3>Navettes et robotaxis</h3><p>Opérateurs de flottes autonomes en zone urbaine ou sur site fermé.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Offre -->
+    <section class="section" data-theme="rouge" aria-labelledby="titre-offre">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-offre" class="titre-section"><span class="peint">Notre offre</span></h2>
+        </div>
+        <ul class="offres">
+          <li data-reveal style="--i:0">
+            <article class="offre" data-tilt>
+              <span class="offre-icone" aria-hidden="true"><svg><use href="#i-puce"/></svg></span>
+              <h3><span class="peint">Licence embarquée</span></h3>
+              <p>Le modèle entraîné, livré pour être exécuté directement dans le véhicule, facturé par véhicule équipé.</p>
+              <span class="offre-unite">Par véhicule équipé</span>
+              <a class="lien-souligne" href="/inscription?offre=licence">Choisir <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+          </li>
+          <li data-reveal style="--i:1">
+            <article class="offre" data-tilt>
+              <span class="offre-icone" aria-hidden="true"><svg><use href="#i-api"/></svg></span>
+              <h3><span class="peint">API</span></h3>
+              <p>Une API de classification pour les phases de test et de validation : envoyez une image, recevez la classe et la confiance.</p>
+              <span class="offre-unite">Test et validation</span>
+              <a class="lien-souligne" href="/inscription?offre=api">Obtenir une clé <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+          </li>
+          <li data-reveal style="--i:2">
+            <article class="offre" data-tilt>
+              <span class="offre-icone" aria-hidden="true"><svg><use href="#i-reglage"/></svg></span>
+              <h3><span class="peint">Fine-tuning</span></h3>
+              <p>Adaptation sur mesure du modèle aux panneaux d'autres pays ou aux caméras spécifiques d'un client.</p>
+              <span class="offre-unite">Sur mesure</span>
+              <a class="lien-souligne" href="/inscription?offre=fine-tuning">Choisir <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. Hypothèse de volume -->
+    <section class="section" data-theme="nuit" aria-labelledby="titre-volume">
+      <div class="contenu">
+        <h2 id="titre-volume" class="sr-only">Hypothèse de volume : 10 millions de prédictions par an</h2>
+        <p class="dix-millions-chiffre" aria-hidden="true"><span data-compte="10000000" data-duree="2200">10 000 000</span></p>
+        <p class="dix-millions-legende" data-reveal>véhicules équipés par an, <span>une prédiction comptée par véhicule.</span></p>
+        <div class="deux-colonnes" style="margin-top: 2.5rem">
+          <p class="chapeau" data-reveal>Conformément à l'énoncé du projet, nous retenons 10 000 000 de clients par an avec une prédiction chacun,
+            soit 10 millions de prédictions par an. C'est la base de nos calculs d'énergie et d'émissions.</p>
+          <div data-reveal style="--i:1">
+            <a class="bouton" href="/impact" data-aimant>Voir l'impact mesuré <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Équipe -->
+    <section class="section" data-theme="blanc" aria-labelledby="titre-equipe">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-equipe" class="titre-section"><span class="peint">L'équipe</span></h2>
+        </div>
+        <ul class="equipe">
+          <li data-reveal style="--i:0"><span class="equipe-nb">1</span><h3>Direction générale (CEO)</h3><p>Stratégie, financement, relations constructeurs</p></li>
+          <li data-reveal style="--i:1"><span class="equipe-nb">1</span><h3>Responsable commercial</h3><p>Prospection des constructeurs et équipementiers, contrats de licence</p></li>
+          <li data-reveal style="--i:2"><span class="equipe-nb">3</span><h3>Ingénieurs Machine Learning</h3><p>Données, entraînement, évaluation et fine-tuning des modèles</p></li>
+          <li data-reveal style="--i:3"><span class="equipe-nb">2</span><h3>Développeurs logiciels</h3><p>API, intégration embarquée, site web</p></li>
+          <li data-reveal style="--i:4"><span class="equipe-nb">1</span><h3>Ingénieur DevOps / validation</h3><p>Serveurs, déploiement, tests de conformité</p></li>
+        </ul>
+        <p class="equipe-total">8 personnes au total.</p>
+      </div>
+    </section>
+
+    <!-- 10. Appel final -->
+    <section class="section appel" data-theme="chantier" aria-labelledby="titre-appel">
+      <div class="contenu">
+        <h2 id="titre-appel" class="lignes" data-reveal="peindre"><span class="peint">Prenez</span><span class="peint">la route.</span></h2>
+        <div class="actions" data-reveal style="--i:2">
+          <a class="bouton" href="/inscription" data-aimant>Obtenir une clé API <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          <a class="bouton bouton-contour" href="/demo" data-aimant>Essayer la démo</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="pied">
     <div class="pied-interieur">
-      <p>RoadSense — projet fictif réalisé dans le cadre du cours Numérique Durable (EFREI, 2026-2027).</p>
-      <p>Données : GTSRB, Institut für Neuroinformatik, Ruhr-Universität Bochum.</p>
+      <div>
+        <nav class="pied-nav" aria-label="Pied de page">
+          <a href="/">Accueil</a><a href="/fonctionnement">Fonctionnement</a><a href="/impact">Impact</a><a href="/demo">Démo</a><a href="/inscription">Inscription</a>
+        </nav>
+        <p style="margin-top: 1.5rem">RoadSense — projet fictif réalisé dans le cadre du cours Numérique Durable (EFREI, 2026-2027).</p>
+        <p>Données : GTSRB, Institut für Neuroinformatik, Ruhr-Universität Bochum.</p>
+      </div>
     </div>
+    <div class="pied-geant" aria-hidden="true">RoadSense</div>
   </footer>
 
-  <script src="/static/lecteur.js"></script>
+  <script src="/static/mouvement.js"></script>
+  <script src="/static/accueil.js"></script>
 </body>
 </html>

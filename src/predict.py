@@ -35,11 +35,17 @@ class Predictor:
             probs = torch.softmax(self.model(x), dim=1)[0]
         conf, cls = probs.max(0)
         latency_ms = (time.perf_counter() - start) * 1000
+        top_conf, top_cls = probs.topk(5)
         return {
             "classe": int(cls),
             "nom": self.class_names[int(cls)],
             "confiance": round(float(conf), 4),
             "latence_ms": round(latency_ms, 2),
+            # les 5 classes les plus probables (ajout compatible : les champs ci-dessus ne changent pas)
+            "top5": [
+                {"classe": int(c), "nom": self.class_names[int(c)], "confiance": round(float(p), 4)}
+                for p, c in zip(top_conf, top_cls)
+            ],
         }
 
 

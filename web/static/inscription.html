@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscription — RoadSense</title>
+  <meta name="description" content="Créez un compte RoadSense et recevez une clé API de test pour classer vos images de panneaux.">
+  <meta name="theme-color" content="#1e1f22">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231e1f22'/%3E%3Cpath d='M13 29V13H9l7-10 7 10h-4v16z' fill='%23f2c21b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="f-droit" viewBox="0 0 24 64"><path d="M8 64V22H2l10-22 10 22h-6v42z" fill="currentColor"/></symbol>
+    <symbol id="i-fleche" viewBox="0 0 20 20"><path d="M3 10h12M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+    <symbol id="i-coche" viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  </svg>
+
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <div class="progression" aria-hidden="true"></div>
+
+  <header class="entete">
+    <div class="barre">
+      <a class="logo" href="/" aria-label="RoadSense, accueil">
+        <svg viewBox="0 0 24 64" aria-hidden="true"><use href="#f-droit"/></svg>
+        <span class="peint">Road<span>Sense</span></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="/">Accueil</a>
+        <a href="/fonctionnement">Fonctionnement</a>
+        <a href="/impact">Impact</a>
+        <a href="/demo">Démo</a>
+        <a class="bouton bouton-petit" href="/inscription" aria-current="page" data-aimant>Obtenir une clé</a>
+      </nav>
+      <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="nav"><span></span><span></span><span class="sr-only">Menu</span></button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="page-tete" data-theme="nuit" style="padding-bottom: clamp(2rem, 5vw, 3.5rem)">
+      <div class="contenu">
+        <h1 class="lignes en-ligne"><span class="peint">Votre clé</span><span class="peint" style="color: var(--accent)">API.</span></h1>
+        <p class="chapeau">Une minute, quatre étapes, et vous pouvez envoyer vos propres images au modèle depuis votre code.</p>
+      </div>
+    </section>
+
+    <div class="contenu inscription-grille" data-theme="nuit">
+      <aside class="inscription-aide" aria-label="Étapes">
+        <ol class="jalons" id="jalons">
+          <li class="jalon" data-jalon="offre"><span class="jalon-pastille">1</span><div><strong>Choisir une offre</strong><span>Licence, API ou fine-tuning.</span></div></li>
+          <li class="jalon" data-jalon="profil"><span class="jalon-pastille">2</span><div><strong>Votre organisation</strong><span>Pour adapter notre réponse.</span></div></li>
+          <li class="jalon" data-jalon="coordonnees"><span class="jalon-pastille">3</span><div><strong>Vos coordonnées</strong><span>Nom, entreprise, e-mail professionnel.</span></div></li>
+          <li class="jalon" data-jalon="cle"><span class="jalon-pastille">4</span><div><strong>Recevoir la clé</strong><span>Affichée tout de suite, à copier.</span></div></li>
+        </ol>
+        <p class="source" style="margin-top: 2rem">Projet fictif : aucun e-mail n'est envoyé. Vos réponses sont enregistrées uniquement sur le serveur de démonstration
+          (fichier local), et seule une empreinte de la clé est conservée.</p>
+      </aside>
+
+      <div id="zone-formulaire">
+        <form class="formulaire" id="formulaire" novalidate>
+          <fieldset class="groupe" id="groupe-offre">
+            <legend>1. L'offre qui vous intéresse</legend>
+            <div class="choix-offres">
+              <label class="choix-offre"><input type="radio" name="offre" value="licence"><span class="choix-offre-corps"><strong>Licence embarquée</strong><span>Le modèle dans le véhicule, par véhicule équipé.</span></span></label>
+              <label class="choix-offre"><input type="radio" name="offre" value="api" checked><span class="choix-offre-corps"><strong>API</strong><span>Pour vos phases de test et de validation.</span></span></label>
+              <label class="choix-offre"><input type="radio" name="offre" value="fine-tuning"><span class="choix-offre-corps"><strong>Fine-tuning</strong><span>Vos panneaux, vos caméras.</span></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="groupe" id="groupe-profil">
+            <legend>2. Votre organisation</legend>
+            <div class="pastilles">
+              <label class="pastille"><input type="radio" name="profil" value="constructeur"><span>Constructeur</span></label>
+              <label class="pastille"><input type="radio" name="profil" value="equipementier"><span>Équipementier</span></label>
+              <label class="pastille"><input type="radio" name="profil" value="startup"><span>Start-up du véhicule autonome</span></label>
+              <label class="pastille"><input type="radio" name="profil" value="navettes"><span>Navettes, robotaxis</span></label>
+              <label class="pastille"><input type="radio" name="profil" value="autre"><span>Autre</span></label>
+            </div>
+            <span class="champ-message" id="message-profil">Choisissez le type de votre organisation.</span>
+          </fieldset>
+
+          <fieldset class="groupe">
+            <legend>3. Vos coordonnées</legend>
+            <div class="champs">
+              <div class="champ" id="champ-nom">
+                <label class="etiquette" for="nom">Nom complet</label>
+                <div class="champ-saisie"><input id="nom" name="nom" autocomplete="name" placeholder="Camille Martin" required minlength="2" maxlength="80"><span class="champ-trait"></span></div>
+                <span class="champ-message" id="message-nom">Indiquez votre nom (2 caractères minimum).</span>
+              </div>
+              <div class="champ" id="champ-entreprise">
+                <label class="etiquette" for="entreprise">Entreprise</label>
+                <div class="champ-saisie"><input id="entreprise" name="entreprise" autocomplete="organization" placeholder="Nom de l'organisation" required minlength="2" maxlength="120"><span class="champ-trait"></span></div>
+                <span class="champ-message" id="message-entreprise">Indiquez le nom de votre organisation.</span>
+              </div>
+              <div class="champ champ-large" id="champ-email">
+                <label class="etiquette" for="email">E-mail professionnel</label>
+                <div class="champ-saisie"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="prenom.nom@entreprise.fr" required maxlength="160"><span class="champ-trait"></span></div>
+                <span class="champ-message" id="message-email">Cette adresse ne semble pas valide.</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <div>
+            <label class="case" id="case-consentement">
+              <input type="checkbox" id="consentement" name="consentement">
+              <span class="case-boite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3"/></svg></span>
+              <span>J'accepte que ces informations soient enregistrées par RoadSense pour gérer ma clé de test.</span>
+            </label>
+          </div>
+
+          <div class="envoi">
+            <button class="bouton" type="submit" id="envoyer" data-aimant><span class="libelle">Créer ma clé</span><svg aria-hidden="true"><use href="#i-fleche"/></svg></button>
+            <p class="erreur-formulaire" id="erreur-formulaire" role="alert"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <template id="modele-cle">
+    <div class="cle-carte apparait" tabindex="-1">
+      <h2><span class="peint">Clé créée.</span></h2>
+      <p>Bienvenue, <strong class="cle-entreprise"></strong>. Copiez votre clé maintenant : pour votre sécurité, elle ne sera plus affichée.</p>
+      <div class="cle-valeur">
+        <code id="cle-texte"></code>
+        <button class="bouton-copier" type="button" data-copier="#cle-texte"><span class="avant">Copier</span><span class="ok">Copiée</span></button>
+      </div>
+      <figure class="code">
+        <figcaption class="code-tete">Votre premier appel<button class="bouton-copier" type="button" data-copier="#cle-curl"><span class="avant">Copier</span><span class="ok">Copié</span></button></figcaption>
+        <pre id="cle-curl"></pre>
+      </figure>
+      <div class="actions">
+        <button class="bouton" type="button" id="tester-cle">Tester ma clé sur un panneau</button>
+        <a class="lien-souligne" href="/fonctionnement#api" style="color: var(--blanc)">Documentation de l'API <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      </div>
+      <p class="cle-test" id="cle-test" role="status"></p>
+    </div>
+  </template>
+
+  <footer class="pied">
+    <div class="pied-interieur">
+      <div>
+        <nav class="pied-nav" aria-label="Pied de page">
+          <a href="/">Accueil</a><a href="/fonctionnement">Fonctionnement</a><a href="/impact">Impact</a><a href="/demo">Démo</a><a href="/inscription">Inscription</a>
+        </nav>
+        <p style="margin-top: 1.5rem">RoadSense — projet fictif réalisé dans le cadre du cours Numérique Durable (EFREI, 2026-2027).</p>
+      </div>
+    </div>
+    <div class="pied-geant" aria-hidden="true">RoadSense</div>
+  </footer>
+
+  <script src="/static/mouvement.js"></script>
+  <script src="/static/inscription.js"></script>
+</body>
+</html>

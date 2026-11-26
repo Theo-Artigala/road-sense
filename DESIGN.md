@@ -1,43 +1,54 @@
 # Design — RoadSense
 
-Le site est une **chaussée** : la page est l'enrobé que lit la caméra, et le marquage au sol porte la structure. Tout est dans `web/static/style.css` (polices système, aucune ressource externe).
+Le site est une **route**. Chaque page est une chaussée que l'on parcourt en défilant : la couleur change selon la section (asphalte, jaune chantier, bleu signalisation, blanc, rouge), le marquage au sol porte la structure et les titres sont peints comme les mots tracés sur la route. Tout est dans `web/static/style.css` et `web/static/mouvement.js` (polices système, aucune ressource externe).
 
-## Couleurs
+## Thèmes de couleur
 
-| Rôle | Variable | Valeur | Usage |
-|---|---|---|---|
-| Enrobé | `--enrobe` | `#1e1f22` | fond de page, avec un grain SVG inline |
-| Reprise d'enrobé | `--enrobe-reprise` | `#27282c` | zones posées sur la chaussée (étapes, bandeau 10 M) |
-| Peinture | `--peinture` | `#f2f0e9` | texte principal, boutons, marquages |
-| Peinture usée | `--peinture-2` / `--peinture-3` | `#b3b1aa` / `#8d8b85` | texte secondaire, légendes |
-| Jaune chantier | `--jaune` | `#f2c21b` | accent unique : focus, page courante, RoadSense dans la chaîne, confiance faible |
-| Rouge / vert | `--rouge` / `--vert` | `#ff6b6b` / `#7ed99a` | erreur et état du serveur uniquement |
+Chaque section porte `data-theme`. Quand elle passe au milieu de l'écran, `mouvement.js` recopie ce thème sur le `<body>`, et les quatre couleurs de base glissent en 800 ms (variables `@property` animables).
+
+| Thème | `--fond` | `--encre` | `--accent` | Usage |
+|---|---|---|---|---|
+| `nuit` (défaut) | `#1e1f22` asphalte | `#f2f0e9` peinture | `#f2c21b` jaune | sections courantes |
+| `chantier` | `#f2c21b` | `#17171a` | `#17171a` | manifeste, appels finaux, limite |
+| `bleu` | `#1b4b96` | `#ffffff` | `#f2c21b` | roue des 43 classes, bilan énergie |
+| `blanc` | `#f2f0e9` | `#17171a` | `#c8102e` | clients, équipe, mode d'emploi |
+| `rouge` | `#b80f2a` | `#ffffff` | `#ffffff` | offre |
+
+Les teintes dérivées (`--encre-2`, `--encre-3`, `--trait`, `--surface`) sont calculées avec `color-mix()` et suivent automatiquement.
 
 ## Lettrage
 
 - Texte : pile système (`system-ui`, Segoe UI, Roboto…).
-- Titres : classe `.peint`, lettres capitales grasses **étirées en hauteur** (`--etire`, 1,35 à 1,7) comme les mots peints au sol. Une ligne = un bloc sans retour à la ligne ; pour deux lignes sur mobile et une sur desktop, envelopper deux `.peint` dans un conteneur qui passe en `flex` (voir `.accueil h1 .suite` et `.arrivee p`).
+- Titres : classe `.peint`, capitales grasses **étirées en hauteur** (`--etire`, 1,4 à 1,7). Une ligne = un bloc sans retour à la ligne ; plusieurs lignes dans `.lignes` (ajouter `.en-ligne` pour les aligner sur grand écran).
 
-## Marquages (composants)
+## Composants
 
-- `.ligne-arret` : gros trait blanc qui ouvre chaque tronçon.
-- Lignes discontinues : séparateurs (`.voies`, `.offres`) et ligne médiane `.axe` qui défile avec la page.
-- `.limite` : zone hachurée jaune pour une mise en garde.
-- `.pied` : passage piéton.
-- Flèches de marquage en SVG (`#f-droit`, `#f-droite`, `#f-gauche`, `#f-droit-droite`) à la place d'icônes génériques.
-- `.bouton` : plaque peinte blanche, jaune au survol, `scale(0.97)` à l'appui.
-- `.depot` (démo) : place de stationnement à trois côtés.
+- `.surtitre-ligne` : ligne d'arrêt qui se trace en ouvrant une section.
+- `.ruban` : bandes de panneaux qui défilent, accélérées et inversées par le scroll.
+- `.horizontal` + `.piste` : section épinglée qui défile à l'horizontale (clients, trajet d'une image).
+- `.chiffre` : compteur animé (`data-compte`, `data-decimales`).
+- `.offre[data-tilt]` : carte qui s'incline et suit la souris avec une lumière.
+- `.limite` : zone hachurée jaune animée.
+- `.bouton` : plaque peinte ; le remplissage monte au survol, `scale(0.97)` à l'appui, `data-aimant` l'attire vers la souris.
+- `.lecteur` (démo) : vue 32 × 32 du modèle, balayage, résultat peint, top 5.
+- `.pied` : passage piéton et nom géant.
 
 ## Mouvement
 
-Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` et `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
+Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`, `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`.
 
-- **Moment signature, le lecteur** (`lecteur.js`) : l'image se réduit en 32 × 32 comme le prétraitement du modèle, un balayage jaune la révèle (`clip-path`, 700 ms), puis le résultat est « peint » de gauche à droite (`clip-path`, 520 ms, décalage de 70 ms) et la jauge se remplit.
-- Accueil : le titre se peint une fois au chargement ; le chiffre 10 000 000 se peint au défilement (`animation-timeline: view()`). La lecture automatique s'arrête hors écran, onglet caché, ou avec le bouton Pause.
-- Démo : la vignette d'exemple vole jusqu'au cadre (View Transitions) ; le journal des lectures entre avec `@starting-style`.
-- Navigation entre pages : fondu court via `@view-transition`.
-- `prefers-reduced-motion` : plus de déplacements ni de balayage, seulement des fondus ; pas de lecture automatique.
+`mouvement.js` fournit :
+- le **défilement amorti** à la molette (souris uniquement) ;
+- `--p` (0 → 1) sur tout élément `data-progress` (traversée de l'écran) ou `data-epingle` (section collante) ;
+- `data-rotation` (rotation liée au scroll), `data-parallaxe`, `data-reveal` (apparition : défaut, `gauche`, `echelle`, `masque`, `peindre`), `data-mots` (texte qui s'éclaire mot à mot) ;
+- la barre de progression, l'en-tête qui se range en descendant, le curseur, le menu mobile, les boutons « Copier ».
+
+Moments propres à chaque page :
+- **Accueil** : route en 3D CSS, les 8 panneaux de test défilent et sont « lus » au passage (résultats réels) ; la roue des 43 classes tourne avec le scroll.
+- **Fonctionnement** : le trajet d'une image en 8 étapes, chacune animée selon sa position (`--q`), avec une vraie pixellisation de 128 à 32 pixels.
+- **Impact** : barres d'énergie qui se remplissent au scroll.
+- **Inscription** : jalons qui se remplissent pendant la saisie, clé qui « se décode ».
 
 ## Sobriété
 
-Pas de police web, pas de librairie, pas de vidéo. Texture et icônes en SVG inline. Les résultats de l'accueil sont figés dans `lecteur.js` (aucun appel API à la visite). Favicon en `data:` pour éviter une requête.
+Pas de police web, pas de librairie, pas de vidéo. Textures et icônes en SVG intégré. Les boucles (route, rubans) s'arrêtent hors de l'écran ou onglet caché. `prefers-reduced-motion` : plus de déplacements, sections épinglées dépliées, seulement des fondus.

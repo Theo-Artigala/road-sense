@@ -155,10 +155,14 @@ Ce sont aussi des **estimations** : voir les limites de mesure en section 11.
 ## 9. Site web
 
 - **Backend** : `web/app.py` (FastAPI). Le modèle est chargé **une seule fois** au démarrage.
-  Routes : `/` (présentation), `/demo` (démo client), `POST /api/predict` (image en multipart → JSON), `/api/health`.
+  Pages : `/` (accueil), `/fonctionnement`, `/impact`, `/demo`, `/inscription`.
+  API : `POST /api/predict`, `POST /api/inscription`, `GET /api/cle`, `GET /api/health`.
 - **Frontend** : HTML, CSS et JavaScript pur, sans framework, sans librairie externe, sans police web (polices système) et sans vidéo.
-- **Démo** : on envoie une image ou on clique sur l'une des 8 images de test GTSRB fournies (`web/static/img/exemples/`, PNG 64×64). Le site affiche la classe, le nom en français, la confiance, la latence du modèle et le temps d'aller-retour.
-  7 exemples sur 8 sont bien classés. L'exemple `classe_28.png` (« Endroit fréquenté par les enfants ») est prédit « Débouché de cyclistes » avec seulement 47 % de confiance. Nous l'avons gardé volontairement pour montrer une vraie erreur du modèle.
+  Les animations (route en 3D, sections épinglées, changements de couleur au scroll, compteurs) sont en CSS et JavaScript maison ;
+  elles s'arrêtent hors de l'écran et se réduisent à des fondus si le système demande moins de mouvement.
+- **Démo** : on envoie une image (fichier, glisser-déposer ou Ctrl+V) ou on clique sur l'une des 8 images de test GTSRB fournies (`web/static/img/exemples/`, PNG 64×64). Le site affiche la classe, le nom en français, la confiance, la latence du modèle, le temps d'aller-retour et les 5 classes les plus probables.
+  7 exemples sur 8 sont bien classés. L'exemple `classe_28.png` (« Endroit fréquenté par les enfants ») est prédit « Débouché de cyclistes » avec seulement 47 % de confiance (46,44 % pour la bonne classe). Nous l'avons gardé volontairement pour montrer une vraie erreur du modèle.
+- **Inscription** : le formulaire crée une clé API de test (`rs_test_…`). Les inscriptions sont enregistrées dans `web/inscriptions.json` (ignoré par git) ; seule l'empreinte SHA-256 de la clé est conservée, la clé n'est affichée qu'une fois.
 - Le serveur met environ 30 s à démarrer, le temps de charger PyTorch et le modèle. Il répond ensuite sur <http://127.0.0.1:8000>.
 
 ### Pour travailler sur l'interface du site
@@ -166,22 +170,33 @@ Ce sont aussi des **estimations** : voir les limites de mesure en section 11.
 Il n'est **pas nécessaire de réentraîner le modèle** : `models/roadsense_cnn.pt` est dans le dépôt. Il suffit d'installer l'environnement (section 5) puis de lancer `python -m web.app`. Le dataset `data/` n'est pas nécessaire pour le site.
 
 Fichiers du front, tous dans `web/static/` :
-- `index.html` : la page de présentation ;
-- `demo.html` et `demo.js` : la page de démo ;
-- `lecteur.js` : le « lecteur » partagé par les deux pages (image → vue 32 × 32 du modèle → résultat), plus la lecture automatique des exemples sur l'accueil ;
+- `index.html` + `accueil.js` : l'accueil (route en 3D, roue des 43 classes) ;
+- `fonctionnement.html` + `fonctionnement.js` : le trajet d'une image, le mode d'emploi du site et l'API ;
+- `impact.html` : l'hypothèse des 10 M, l'énergie et les émissions ;
+- `demo.html`, `demo.js` et `lecteur.js` : la démo (image → vue 32 × 32 du modèle → résultat) ;
+- `inscription.html` + `inscription.js` : le formulaire et la clé API ;
+- `mouvement.js` : le moteur commun (défilement amorti, progression au scroll, thèmes de couleur, apparitions, compteurs, menu mobile) ;
 - `style.css` : la feuille de style commune ;
 - `img/exemples/` : les images d'exemple.
 
-Les routes HTML sont déclarées dans `web/app.py` (`/` → `index.html`, `/demo` → `demo.html`). Une nouvelle page doit y être ajoutée de la même façon. Tout fichier placé dans `web/static/` est servi sous `/static/...`.
+Les routes HTML sont déclarées dans le dictionnaire `PAGES` de `web/app.py`. Une nouvelle page s'y ajoute en une ligne. Tout fichier placé dans `web/static/` est servi sous `/static/...`.
+Le design (couleurs, composants, animations) est décrit dans `DESIGN.md`.
 
-**Contrat de l'API** (à conserver, car `demo.js` l'utilise) :
+**Contrat de l'API** (les champs historiques sont conservés ; `top5` et l'en-tête `X-API-Key` sont des ajouts compatibles) :
 
 ```
 POST /api/predict        corps : multipart/form-data, champ « image » (png, jpg, ppm..., 5 Mo max)
-200 → {"classe": 14, "nom": "Stop", "confiance": 0.9999, "latence_ms": 4.2}
+                         en-tête facultatif X-API-Key (s'il est fourni, il doit être valide)
+200 → {"classe": 14, "nom": "Stop", "confiance": 0.9999, "latence_ms": 4.2, "top5": [{"classe": 14, "nom": "Stop", "confiance": 0.9999}, ...]}
 400 → {"detail": "Fichier non reconnu comme une image."}
+401 → {"detail": "Clé API inconnue."}
 413 → {"detail": "Image trop lourde (5 Mo maximum)."}
 
+POST /api/inscription    corps JSON : nom, entreprise, email, profil, offre, consentement
+201 → {"cle": "rs_test_...", "entreprise": "...", "offre": "api"}
+409 → {"detail": "Une clé existe déjà pour cette adresse e-mail."}
+
+GET /api/cle             en-tête X-API-Key → 200 {"valide": true, ...} ou 401
 GET /api/health          200 → {"status": "ok", "modele_charge": true}
 ```
 

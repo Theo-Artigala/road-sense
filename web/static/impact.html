@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impact — RoadSense</title>
+  <meta name="description" content="Énergie et émissions du modèle RoadSense, mesurées avec CodeCarbon, et hypothèse de 10 millions de prédictions par an.">
+  <meta name="theme-color" content="#1e1f22">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231e1f22'/%3E%3Cpath d='M13 29V13H9l7-10 7 10h-4v16z' fill='%23f2c21b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="f-droit" viewBox="0 0 24 64"><path d="M8 64V22H2l10-22 10 22h-6v42z" fill="currentColor"/></symbol>
+    <symbol id="i-fleche" viewBox="0 0 20 20"><path d="M3 10h12M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m7.5 12.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  </svg>
+
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <div class="progression" aria-hidden="true"></div>
+
+  <header class="entete">
+    <div class="barre">
+      <a class="logo" href="/" aria-label="RoadSense, accueil">
+        <svg viewBox="0 0 24 64" aria-hidden="true"><use href="#f-droit"/></svg>
+        <span class="peint">Road<span>Sense</span></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="/">Accueil</a>
+        <a href="/fonctionnement">Fonctionnement</a>
+        <a href="/impact" aria-current="page">Impact</a>
+        <a href="/demo">Démo</a>
+        <a class="bouton bouton-petit" href="/inscription" data-aimant>Obtenir une clé</a>
+      </nav>
+      <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="nav"><span></span><span></span><span class="sr-only">Menu</span></button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="page-tete" data-theme="nuit">
+      <div class="page-tete-deco" aria-hidden="true">
+        <div data-rotation="0.15" style="width:100%;height:100%">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="cercle-impact" d="M60,60 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
+            <circle cx="60" cy="60" r="36" fill="#f2c21b"/>
+            <text style="font-family: var(--lettrage); font-weight: 800; font-size: 10px; letter-spacing: .2em; fill: #f2f0e9">
+              <textPath href="#cercle-impact" textLength="312" lengthAdjust="spacing">5 G CO2E PAR AN · 10 M DE PRÉDICTIONS ·</textPath>
+            </text>
+            <text x="60" y="58" text-anchor="middle" style="font-family: var(--lettrage); font-weight: 800; font-size: 15px; fill: #17171a">0,122</text>
+            <text x="60" y="72" text-anchor="middle" style="font-family: var(--lettrage); font-weight: 800; font-size: 8px; letter-spacing: .1em; fill: #17171a">KWH / AN</text>
+          </svg>
+        </div>
+      </div>
+      <div class="contenu">
+        <h1 class="lignes"><span class="peint">Sobre par</span><span class="peint">conception.</span></h1>
+        <p class="chapeau">Un modèle de 2,5 Mo qui tourne sur CPU. Voici ce qu'il consomme, mesuré avec CodeCarbon, et ce que ces chiffres ne disent pas.</p>
+      </div>
+    </section>
+
+    <!-- Hypothèse de volume -->
+    <section class="section" data-theme="chantier" aria-labelledby="titre-hypothese">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-hypothese" class="titre-section"><span class="peint">L'hypothèse</span></h2>
+        </div>
+        <p class="dix-millions-chiffre" aria-hidden="true"><span data-compte="10000000" data-duree="2200">10 000 000</span></p>
+        <p class="dix-millions-legende" data-reveal>véhicules équipés par an, <span>une prédiction comptée par véhicule.</span></p>
+        <div class="deux-colonnes" style="margin-top: 2.5rem">
+          <p class="chapeau" data-reveal>Conformément à l'énoncé du projet, nous retenons <strong>10 000 000 de clients par an avec une prédiction chacun</strong>.
+            Nous l'interprétons comme <strong>10 millions de véhicules équipés par an</strong>, avec <strong>1 prédiction comptée par véhicule</strong>,
+            soit 10 millions de prédictions par an.</p>
+          <p class="chapeau" data-reveal style="--i:1">C'est sur cette base que sont extrapolées l'énergie et les émissions par prédiction,
+            à partir de l'inférence mesurée sur les 12 630 images du jeu de test.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Le bilan -->
+    <section class="section" data-theme="bleu" aria-labelledby="titre-bilan">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-bilan" class="titre-section"><span class="peint">Le bilan</span></h2>
+        </div>
+        <dl class="chiffres">
+          <div class="chiffre" data-reveal style="--i:0"><dt>d'énergie d'inférence par an pour 10 M de prédictions</dt><dd><span data-compte="0.122" data-decimales="3">0,122</span><small>kWh</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:1"><dt>émis par an pour ces 10 M de prédictions</dt><dd><span data-compte="5.0" data-decimales="1">5,0</span><small>g CO2e</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:2"><dt>par prédiction (1,2 × 10⁻⁵ Wh)</dt><dd><span data-compte="0.012" data-decimales="3">0,012</span><small>mWh</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:3"><dt>avec un entraînement complet en plus (0,132 kWh)</dt><dd><span data-compte="5.5" data-decimales="1">5,5</span><small>g CO2e</small></dd></div>
+        </dl>
+
+        <div class="comparaison" data-progress>
+          <h3 class="etape-titre" style="margin-top: 3rem">Où part l'énergie</h3>
+          <div class="barre-energie" style="--v:1">
+            <div class="barre-energie-tete"><span>10 M de prédictions, sur un an</span><b>0,1215 kWh</b></div><i></i>
+            <small>Extrapolation à partir de la mesure par prédiction.</small>
+          </div>
+          <div class="barre-energie" style="--v:0.0834">
+            <div class="barre-energie-tete"><span>Entraînement (15 époques, 13 min 31 s)</span><b>0,0101 kWh</b></div><i></i>
+            <small>Mesuré une fois avec CodeCarbon.</small>
+          </div>
+          <div class="barre-energie" style="--v:0.0013">
+            <div class="barre-energie-tete"><span>Évaluation sur les 12 630 images de test</span><b>0,00015 kWh</b></div><i></i>
+            <small>13,4 s d'inférence en lots de 256.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fiche technique -->
+    <section class="section" data-theme="nuit" aria-labelledby="titre-fiche">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-fiche" class="titre-section"><span class="peint">Fiche technique</span></h2>
+        </div>
+        <dl class="fiche" data-reveal>
+          <div><dt>Accuracy sur le test<small>12 630 images jamais vues</small></dt><dd>96,83 %</dd></div>
+          <div><dt>F1 macro<small>moyenne sur les 43 classes</small></dt><dd>95,60 %</dd></div>
+          <div><dt>Paramètres<small>fichier du modèle : 2,5 Mo</small></dt><dd>629 291</dd></div>
+          <div><dt>Latence d'une prédiction<small>image isolée, sur CPU</small></dt><dd>3 à 7 ms</dd></div>
+          <div><dt>Latence en lot<small>lots de 256 images</small></dt><dd>1,06 ms</dd></div>
+          <div><dt>Facteur d'émission<small>mix électrique français (CodeCarbon)</small></dt><dd>≈ 41 g/kWh</dd></div>
+        </dl>
+        <p class="source">Source : <code>results/metrics.json</code>, run du 26/11/2026 sur un Intel Core Ultra 7 155H sans GPU.</p>
+      </div>
+    </section>
+
+    <!-- Ce que les chiffres ne disent pas -->
+    <section class="section" data-theme="blanc" aria-labelledby="titre-limites">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-limites" class="titre-section"><span class="peint">Ce qu'ils ne disent pas</span></h2>
+        </div>
+        <div class="deux-colonnes">
+          <p class="chapeau" data-reveal>Ces chiffres ne couvrent que le calcul du modèle. Ils excluent les postes de travail, les serveurs allumés en continu,
+            le réseau et la fabrication du matériel, qui pèsent beaucoup plus lourd (voir le tableur d'infrastructure du projet).</p>
+          <p class="chapeau" data-reveal style="--i:1">Ce sont aussi des estimations : CodeCarbon déduit la puissance du processeur de son TDP et de sa charge,
+            et applique un facteur d'émission moyen pour la France.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobriété du site -->
+    <section class="section" data-theme="nuit" aria-labelledby="titre-sobre">
+      <div class="contenu">
+        <div data-reveal>
+          <span class="surtitre-ligne" aria-hidden="true"></span>
+          <h2 id="titre-sobre" class="titre-section"><span class="peint">Et ce site ?</span></h2>
+          <p class="chapeau">Il est mesuré avec EcoIndex. Les animations sont là, mais sans librairie ni ressource externe.</p>
+        </div>
+        <ul class="liste-sobre" style="margin-top: 2rem">
+          <li data-reveal style="--i:0"><svg aria-hidden="true"><use href="#i-ok"/></svg><div><strong>Polices du système</strong><span>Aucune police web à télécharger : le lettrage étiré est fait en CSS.</span></div></li>
+          <li data-reveal style="--i:1"><svg aria-hidden="true"><use href="#i-ok"/></svg><div><strong>Aucune librairie</strong><span>HTML, CSS et JavaScript pur, sans framework ni CDN.</span></div></li>
+          <li data-reveal style="--i:2"><svg aria-hidden="true"><use href="#i-ok"/></svg><div><strong>Images minuscules</strong><span>Les 8 exemples sont des PNG de 64 × 64 pixels ; décors et icônes sont en SVG intégré.</span></div></li>
+          <li data-reveal style="--i:3"><svg aria-hidden="true"><use href="#i-ok"/></svg><div><strong>Animations économes</strong><span>Elles s'arrêtent hors de l'écran ou quand l'onglet est caché, et disparaissent si votre système demande moins de mouvement.</span></div></li>
+          <li data-reveal style="--i:4"><svg aria-hidden="true"><use href="#i-ok"/></svg><div><strong>Pas de calcul inutile</strong><span>Les résultats affichés sur l'accueil sont figés : aucune requête au modèle quand on visite le site.</span></div></li>
+          <li data-reveal style="--i:5"><svg aria-hidden="true"><use href="#i-ok"/></svg><div><strong>Pas de vidéo</strong><span>La route de l'accueil est dessinée en direct par le navigateur, en 3D CSS.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section appel" data-theme="chantier" aria-labelledby="titre-appel">
+      <div class="contenu">
+        <h2 id="titre-appel" class="lignes" data-reveal="peindre"><span class="peint">Vérifiez</span><span class="peint">vous-même.</span></h2>
+        <div class="actions" data-reveal style="--i:2">
+          <a class="bouton" href="/demo" data-aimant>Essayer la démo <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          <a class="bouton bouton-contour" href="/fonctionnement" data-aimant>Comment ça marche</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="pied-interieur">
+      <div>
+        <nav class="pied-nav" aria-label="Pied de page">
+          <a href="/">Accueil</a><a href="/fonctionnement">Fonctionnement</a><a href="/impact">Impact</a><a href="/demo">Démo</a><a href="/inscription">Inscription</a>
+        </nav>
+        <p style="margin-top: 1.5rem">RoadSense — projet fictif réalisé dans le cadre du cours Numérique Durable (EFREI, 2026-2027).</p>
+        <p>Données : GTSRB, Institut für Neuroinformatik, Ruhr-Universität Bochum.</p>
+      </div>
+    </div>
+    <div class="pied-geant" aria-hidden="true">RoadSense</div>
+  </footer>
+
+  <script src="/static/mouvement.js"></script>
+</body>
+</html>

@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 .codecarbon.config
 powermetrics_log.txt
+web/inscriptions.json
