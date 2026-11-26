@@ -108,7 +108,49 @@ Entrée 3×32×32
 
 ## 8. Résultats
 
-RESULTATS_A_COMPLETER
+Run de référence : le 26/11/2026 sur un PC portable Windows 11 avec un Intel Core Ultra 7 155H et 32 Go de RAM, **sans GPU (CPU)**. Toutes les valeurs viennent de `results/metrics.json`.
+
+### Performances
+
+| Indicateur | Valeur |
+|---|---|
+| **Accuracy test** (12 630 images) | **96,83 %** |
+| F1 macro (43 classes) | 95,60 % |
+| Meilleure accuracy de validation | 99,67 % (époque 14) |
+| Nombre de paramètres | 629 291 (taille du fichier : 2,5 Mo) |
+| Durée d'entraînement | 811 s (13 min 31 s, 15 époques) |
+| Durée d'inférence sur le test | 13,4 s, soit environ 1,06 ms par image en lots de 256 |
+| Latence d'une prédiction isolée (`predict.py`, site) | environ 3 à 7 ms sur CPU |
+
+- **Classes les plus difficiles** (F1 le plus bas) : Passage piétons (0,77), Succession de virages (0,78), Fin d'interdiction de dépasser (0,85), Risque de neige ou de verglas (0,85).
+- **Confusions les plus fréquentes** :
+  - 100 km/h prédit 80 km/h (36 cas) ;
+  - « Danger » prédit « Passage piétons » (20 cas) ;
+  - « Fin d'interdiction de dépasser » prédit « Interdiction de dépasser » (16 cas) ;
+  - « Travaux » prédit « Priorité à l'intersection suivante » (16 cas).
+
+  Les erreurs portent surtout sur des panneaux de même forme qui ne diffèrent que par un petit pictogramme ou un chiffre, ce qui est difficile à distinguer en 32×32.
+- L'écart entre la validation (99,7 %) et le test (96,8 %) s'explique surtout par le découpage de la validation (voir la section 11, « Limites connues »).
+- Un premier run de 10 époques sans baisse du learning rate atteignait 95,00 % sur le test. Nous sommes passés à 15 époques avec StepLR pour dépasser nettement l'objectif de 95 %.
+
+Figures disponibles :
+- `results/courbes_loss.png` et `results/courbes_accuracy.png` ;
+- `results/matrice_confusion.png` ;
+- `results/rapport_classes.txt`, qui donne la precision, le recall et le F1 par classe.
+
+### Énergie et émissions (CodeCarbon, mix électrique français)
+
+| Phase | Énergie | Émissions |
+|---|---|---|
+| Entraînement (15 époques) | 0,01014 kWh | 0,420 g CO2e |
+| Inférence sur tout le test (12 630 prédictions) | 0,000153 kWh | 0,0064 g CO2e |
+| **Par prédiction** | 1,22 × 10⁻⁵ Wh | 5,0 × 10⁻⁷ g CO2e |
+| **Extrapolation à 10 M de prédictions par an** | **0,122 kWh** | **5,0 g CO2e** |
+| 10 M de prédictions + 1 entraînement | 0,132 kWh | 5,5 g CO2e |
+
+Le facteur d'émission appliqué par CodeCarbon pour la France est d'environ 41 g CO2e/kWh. CodeCarbon a estimé la puissance du CPU à environ 25 W, d'après le TDP et la charge, et la RAM à 20 W.
+Ces chiffres ne couvrent que le calcul. Ils excluent les postes de travail, les serveurs allumés en continu, le réseau et la fabrication du matériel, qui pèsent beaucoup plus lourd (voir le tableur d'infrastructure).
+Ce sont aussi des **estimations** : voir les limites de mesure en section 11.
 
 ## 9. Site web
 
@@ -116,6 +158,36 @@ RESULTATS_A_COMPLETER
   Routes : `/` (présentation), `/demo` (démo client), `POST /api/predict` (image en multipart → JSON), `/api/health`.
 - **Frontend** : HTML, CSS et JavaScript pur, sans framework, sans librairie externe, sans police web (polices système) et sans vidéo.
 - **Démo** : on envoie une image ou on clique sur l'une des 8 images de test GTSRB fournies (`web/static/img/exemples/`, PNG 64×64). Le site affiche la classe, le nom en français, la confiance, la latence du modèle et le temps d'aller-retour.
+  7 exemples sur 8 sont bien classés. L'exemple `classe_28.png` (« Endroit fréquenté par les enfants ») est prédit « Débouché de cyclistes » avec seulement 47 % de confiance. Nous l'avons gardé volontairement pour montrer une vraie erreur du modèle.
+- Le serveur met environ 30 s à démarrer, le temps de charger PyTorch et le modèle. Il répond ensuite sur <http://127.0.0.1:8000>.
+
+### Pour travailler sur l'interface du site
+
+Il n'est **pas nécessaire de réentraîner le modèle** : `models/roadsense_cnn.pt` est dans le dépôt. Il suffit d'installer l'environnement (section 5) puis de lancer `python -m web.app`. Le dataset `data/` n'est pas nécessaire pour le site.
+
+Fichiers du front, tous dans `web/static/` :
+- `index.html` : la page de présentation ;
+- `demo.html` et `demo.js` : la page de démo ;
+- `style.css` : la feuille de style commune ;
+- `img/exemples/` : les images d'exemple.
+
+Les routes HTML sont déclarées dans `web/app.py` (`/` → `index.html`, `/demo` → `demo.html`). Une nouvelle page doit y être ajoutée de la même façon. Tout fichier placé dans `web/static/` est servi sous `/static/...`.
+
+**Contrat de l'API** (à conserver, car `demo.js` l'utilise) :
+
+```
+POST /api/predict        corps : multipart/form-data, champ « image » (png, jpg, ppm..., 5 Mo max)
+200 → {"classe": 14, "nom": "Stop", "confiance": 0.9999, "latence_ms": 4.2}
+400 → {"detail": "Fichier non reconnu comme une image."}
+413 → {"detail": "Image trop lourde (5 Mo maximum)."}
+
+GET /api/health          200 → {"status": "ok", "modele_charge": true}
+```
+
+**Contraintes à respecter** : le site sera mesuré avec EcoIndex. Il faut donc rester en HTML, CSS et JS pur, sans framework, sans librairie ou CDN externe, sans police web, sans vidéo, avec des images légères. Le contenu imposé par le projet doit rester sur le site :
+- présentation, clients, offre et équipe ;
+- l'**hypothèse des 10 M de prédictions par an** ;
+- une démo où l'on fournit une image et où l'on obtient la classe, le nom en français, la confiance et la latence.
 
 ## 10. Infrastructure
 
@@ -123,7 +195,8 @@ RESULTATS_A_COMPLETER
   - **Parc** : catégorie, équipement, modèle réel, quantité, CPU, RAM, stockage, puissance moyenne (W), prix unitaire et total, source, horaires d'utilisation.
   - **Équipe**.
   - **Hypothèses**.
-- `infrastructure/schema.md` est le schéma Mermaid ; `schema.png` en est l'export image.
+- `infrastructure/schema.md` contient le schéma Mermaid. GitHub et VS Code l'affichent directement.
+- `infrastructure/schema.png` est la version image, avec le même contenu. Elle est dessinée par `python -m scripts.draw_schema`.
 - Le tableur est régénérable avec `python -m scripts.build_parc`.
 
 Les prix ont été relevés le 26/11/2026 chez le revendeur indiqué en source. Ils sont à reconfirmer, car ils varient selon la date.

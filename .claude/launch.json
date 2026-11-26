@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "roadsense-web",
-      "runtimeExecutable": "C:/Users/theoa/Documents/road sense/.venv/Scripts/python.exe",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "web.app"],
       "port": 8000
     }

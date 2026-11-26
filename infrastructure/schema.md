@@ -1,7 +1,7 @@
 # Schéma de l'installation RoadSense
 
 Bureau unique de 8 personnes. Tous les équipements sont détaillés dans [parc_informatique.xlsx](parc_informatique.xlsx).
-Une version image est disponible : [schema.png](schema.png).
+Une version image est disponible : [schema.png](schema.png) (même contenu, générée avec `python -m scripts.draw_schema`).
 
 ```mermaid
 flowchart TB
