@@ -55,7 +55,7 @@
       const s = F / (F + p.z);
       const S = s * k;
       const vx = L / 2;
-      const vy = H * 0.46;
+      const vy = H * 0.58; // même valeur que perspective-origin en CSS
       const ecart = 760; // au-delà des lignes de rive (la chaussée fait 1 050 unités de large)
       // sur grand écran, le texte occupe la gauche : tous les panneaux passent à droite
       const cote = L >= 768 ? 1 : p.cote;
@@ -98,7 +98,8 @@
       decalage = (decalage + pas) % PERIODE;
       tirets.style.transform = `translate3d(0, ${decalage.toFixed(1)}px, 0)`;
 
-      for (const p of panneaux) {
+      // panneaux masqués sur mobile : on ne calcule rien pour eux
+      if (L >= 768) for (const p of panneaux) {
         p.z -= pas;
         if (p.z < -F * 0.62) p.z += ZMAX;
         placer(p);
