@@ -1,0 +1,49 @@
+# Configuration RoadSense — tous les hyperparamètres sont ici.
+# Modifier ce fichier suffit pour rejouer une expérience différente.
+
+seed: 42                    # graine pour la reproductibilité
+
+data:
+  root: data                # dossier de téléchargement de GTSRB (ignoré par git)
+  image_size: 32            # les images sont redimensionnées en 32x32
+  val_split: 0.15           # 15 % du train officiel sert de validation
+  num_workers: 0            # 0 = chargement dans le processus principal (le plus portable sous Windows)
+  # Moyenne / écart-type par canal (RGB), calculés sur le train GTSRB
+  mean: [0.3403, 0.3121, 0.3214]
+  std: [0.2724, 0.2608, 0.2669]
+
+augmentation:
+  rotation_deg: 10          # petites rotations aléatoires (+/- 10°)
+  brightness: 0.3           # variation de luminosité
+  contrast: 0.3             # variation de contraste
+  # PAS de retournement horizontal : « tourner à gauche » deviendrait « tourner à droite »
+
+model:
+  channels: [32, 64, 128]   # nombre de filtres des 3 blocs convolutifs
+  hidden: 256               # taille de la couche dense
+  dropout: 0.5
+  num_classes: 43
+
+training:
+  epochs: 15
+  batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: adam
+  lr_step_epochs: 10        # le learning rate est multiplié par lr_gamma toutes les 10 époques
+  lr_gamma: 0.1
+
+inference:
+  batch_size: 256
+
+codecarbon:
+  country_iso_code: FRA     # mix électrique français pour le calcul du CO2e
+  measure_power_secs: 5
+
+extrapolation:
+  predictions_per_year: 10000000   # hypothèse de l'énoncé : 10 M de clients x 1 prédiction
+
+paths:
+  models_dir: models
+  results_dir: results
+  model_file: models/roadsense_cnn.pt

@@ -1,0 +1,49 @@
+                                                       precision    recall  f1-score   support
+
+                        Limitation de vitesse 20 km/h     0.9833    0.9833    0.9833        60
+                        Limitation de vitesse 30 km/h     0.9807    0.9889    0.9848       720
+                        Limitation de vitesse 50 km/h     0.9687    0.9907    0.9796       750
+                        Limitation de vitesse 60 km/h     0.9540    0.9689    0.9614       450
+                        Limitation de vitesse 70 km/h     0.9938    0.9712    0.9824       660
+                        Limitation de vitesse 80 km/h     0.8935    0.9587    0.9250       630
+                            Fin de limitation 80 km/h     1.0000    0.8733    0.9324       150
+                       Limitation de vitesse 100 km/h     0.9690    0.9044    0.9356       450
+                       Limitation de vitesse 120 km/h     0.9791    0.9356    0.9568       450
+                             Interdiction de dépasser     0.9657    0.9958    0.9805       480
+      Interdiction de dépasser pour les plus de 3,5 t     1.0000    0.9909    0.9954       660
+                   Priorité à l'intersection suivante     0.9013    0.9786    0.9384       420
+                                    Route prioritaire     0.9911    0.9667    0.9787       690
+                                     Cédez le passage     0.9677    0.9972    0.9822       720
+                                                 Stop     0.9818    1.0000    0.9908       270
+                                Circulation interdite     0.9718    0.9857    0.9787       210
+              Interdit aux véhicules de plus de 3,5 t     0.9934    1.0000    0.9967       150
+                                        Sens interdit     1.0000    0.9833    0.9916       360
+                              Danger (autres dangers)     0.9972    0.9026    0.9475       390
+                            Virage dangereux à gauche     0.9231    1.0000    0.9600        60
+                            Virage dangereux à droite     0.9000    1.0000    0.9474        90
+                                Succession de virages     1.0000    0.6444    0.7838        90
+                                    Chaussée déformée     0.9752    0.9833    0.9793       120
+                                   Chaussée glissante     0.9068    0.9733    0.9389       150
+                      Chaussée rétrécie par la droite     0.9670    0.9778    0.9724        90
+                                              Travaux     0.9891    0.9479    0.9681       480
+                                      Feux tricolores     0.9184    1.0000    0.9574       180
+                                      Passage piétons     0.6933    0.8667    0.7704        60
+                    Endroit fréquenté par les enfants     0.9864    0.9667    0.9764       150
+                                Débouché de cyclistes     0.9780    0.9889    0.9834        90
+                        Risque de neige ou de verglas     0.9286    0.7800    0.8478       150
+                           Passage d'animaux sauvages     0.9539    0.9963    0.9746       270
+                      Fin de toutes les interdictions     0.8219    1.0000    0.9023        60
+                                     Tourner à droite     0.9766    0.9952    0.9858       210
+                                     Tourner à gauche     1.0000    0.9917    0.9958       120
+                               Tout droit obligatoire     1.0000    0.9949    0.9974       390
+                               Tout droit ou à droite     0.9600    1.0000    0.9796       120
+                               Tout droit ou à gauche     0.9836    1.0000    0.9917        60
+                          Contournement par la droite     0.9971    0.9928    0.9949       690
+                          Contournement par la gauche     0.9884    0.9444    0.9659        90
+                           Carrefour à sens giratoire     0.9670    0.9778    0.9724        90
+                       Fin d'interdiction de dépasser     1.0000    0.7333    0.8462        60
+Fin d'interdiction de dépasser pour les plus de 3,5 t     0.9890    1.0000    0.9945        90
+
+                                             accuracy                         0.9683     12630
+                                            macro avg     0.9604    0.9565    0.9560     12630
+                                         weighted avg     0.9698    0.9683    0.9681     12630

@@ -1,0 +1,59 @@
+{
+  "dataset": "GTSRB (German Traffic Sign Recognition Benchmark)",
+  "device": "cpu",
+  "n_parameters": 629291,
+  "test_images": 12630,
+  "test_accuracy": 0.9683,
+  "macro_f1": 0.956,
+  "best_val_accuracy": 0.9967467467467468,
+  "epochs": 15,
+  "train_duration_s": 811.4,
+  "train_energy_kwh": 0.010136535659166359,
+  "train_emissions_kg_co2e": 0.0004200580377158539,
+  "inference_duration_s": 13.39,
+  "inference_energy_kwh": 0.00015347865638872665,
+  "inference_emissions_kg_co2e": 6.360155520748832e-06,
+  "per_prediction": {
+    "latency_ms_batch": 1.0601,
+    "energy_kwh": 1.2151912619851675e-08,
+    "energy_wh": 1.2151912619851674e-05,
+    "emissions_kg_co2e": 5.035752589666534e-10,
+    "emissions_g_co2e": 5.035752589666534e-07
+  },
+  "extrapolation_10M": {
+    "hypothese": "10 000 000 véhicules équipés par an x 1 prédiction par véhicule",
+    "predictions": 10000000,
+    "inference_energy_kwh": 0.12151912619851675,
+    "inference_emissions_kg_co2e": 0.0050357525896665345,
+    "total_with_one_training_kwh": 0.1316556618576831,
+    "total_with_one_training_kg_co2e": 0.005455810627382388
+  },
+  "top_confusions": [
+    {
+      "vraie": "Limitation de vitesse 100 km/h",
+      "predite": "Limitation de vitesse 80 km/h",
+      "nombre": 36
+    },
+    {
+      "vraie": "Danger (autres dangers)",
+      "predite": "Passage piétons",
+      "nombre": 20
+    },
+    {
+      "vraie": "Fin d'interdiction de dépasser",
+      "predite": "Interdiction de dépasser",
+      "nombre": 16
+    },
+    {
+      "vraie": "Travaux",
+      "predite": "Priorité à l'intersection suivante",
+      "nombre": 16
+    },
+    {
+      "vraie": "Limitation de vitesse 120 km/h",
+      "predite": "Limitation de vitesse 80 km/h",
+      "nombre": 15
+    }
+  ],
+  "codecarbon_country": "FRA"
+}

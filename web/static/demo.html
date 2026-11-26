@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Démo client — RoadSense</title>
+  <meta name="description" content="Envoyez une image de panneau routier et obtenez la classe prédite par le modèle RoadSense.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="barre">
+      <a class="logo" href="/">Road<span>Sense</span></a>
+      <nav>
+        <a href="/">Présentation</a>
+        <a href="/demo" aria-current="page">Démo client</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Démo client</h1>
+    <p>Envoyez l'image d'un panneau <strong>déjà recadré</strong> (comme dans GTSRB) ou cliquez sur un exemple.
+      Le modèle renvoie la classe, son nom, la confiance et le temps de prédiction côté serveur.</p>
+
+    <h2>1. Choisir une image</h2>
+    <form id="formulaire">
+      <input type="file" id="fichier" name="image" accept="image/*">
+      <button class="bouton" type="submit" id="envoyer" disabled>Classifier</button>
+    </form>
+
+    <p>Ou essayer une image du jeu de test GTSRB :</p>
+    <div class="exemples" id="exemples">
+      <button type="button" data-src="/static/img/exemples/classe_01.png"><img src="/static/img/exemples/classe_01.png" alt="Exemple : limitation 30 km/h" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_13.png"><img src="/static/img/exemples/classe_13.png" alt="Exemple : cédez le passage" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_14.png"><img src="/static/img/exemples/classe_14.png" alt="Exemple : stop" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_17.png"><img src="/static/img/exemples/classe_17.png" alt="Exemple : sens interdit" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_25.png"><img src="/static/img/exemples/classe_25.png" alt="Exemple : travaux" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_28.png"><img src="/static/img/exemples/classe_28.png" alt="Exemple : enfants" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_33.png"><img src="/static/img/exemples/classe_33.png" alt="Exemple : tourner à droite" width="64" height="64"></button>
+      <button type="button" data-src="/static/img/exemples/classe_40.png"><img src="/static/img/exemples/classe_40.png" alt="Exemple : giratoire" width="64" height="64"></button>
+    </div>
+
+    <h2>2. Résultat</h2>
+    <div class="resultat">
+      <img id="apercu" alt="Aperçu de l'image envoyée" width="128" height="128">
+      <div id="sortie"><p>Aucune image envoyée pour l'instant.</p></div>
+    </div>
+  </main>
+
+  <footer>RoadSense — démonstration locale. Le modèle tourne sur le serveur FastAPI.</footer>
+
+  <script src="/static/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoadSense — Classification de panneaux routiers pour l'ADAS</title>
+  <meta name="description" content="RoadSense fournit un module embarqué de classification de panneaux routiers pour l'aide à la conduite et la voiture autonome.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="barre">
+      <a class="logo" href="/">Road<span>Sense</span></a>
+      <nav>
+        <a href="/" aria-current="page">Présentation</a>
+        <a href="/demo">Démo client</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Lire la route, panneau par panneau.</h1>
+      <p>RoadSense est une start-up B2B qui fournit un <strong>module de classification de panneaux routiers</strong>
+        pour les systèmes d'aide à la conduite (ADAS) et les véhicules autonomes. Notre réseau de neurones
+        convolutif (CNN) reconnaît 43 types de panneaux à partir d'une image recadrée, en quelques millisecondes.</p>
+      <a class="bouton" href="/demo">Essayer la démo</a>
+    </section>
+
+    <section>
+      <h2>Notre activité</h2>
+      <p>Dans un véhicule, la chaîne de perception se fait en deux temps : un <em>détecteur</em> repère
+        les panneaux dans l'image de la caméra, puis un <em>classifieur</em> identifie de quel panneau il s'agit.
+        RoadSense fournit cette <strong>seconde brique</strong> : le module de classification, léger et
+        embarquable, qui vient après la détection.</p>
+      <div class="encadre">
+        <strong>Limite assumée :</strong> notre modèle est entraîné sur GTSRB, qui contient uniquement des panneaux
+        déjà recadrés. Il ne localise pas les panneaux dans une image complète.
+      </div>
+    </section>
+
+    <section>
+      <h2>Nos clients</h2>
+      <div class="grille">
+        <div class="carte"><h3>Constructeurs automobiles</h3><p>Intégration dans les calculateurs ADAS de série (reconnaissance des limitations de vitesse, alertes).</p></div>
+        <div class="carte"><h3>Équipementiers</h3><p>Fournisseurs de caméras et de calculateurs qui intègrent notre module dans leurs produits.</p></div>
+        <div class="carte"><h3>Start-ups du véhicule autonome</h3><p>Une brique de perception prête à l'emploi pour se concentrer sur leur cœur de métier.</p></div>
+        <div class="carte"><h3>Navettes et robotaxis</h3><p>Opérateurs de flottes autonomes en zone urbaine ou sur site fermé.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Notre offre</h2>
+      <div class="grille">
+        <div class="carte"><h3>Licence embarquée</h3><p>Le modèle entraîné, livré pour être exécuté directement dans le véhicule, facturé par véhicule équipé.</p></div>
+        <div class="carte"><h3>API de classification</h3><p>Une API pour les phases de test et de validation : envoyez une image, recevez la classe et la confiance.</p></div>
+        <div class="carte"><h3>Fine-tuning sur mesure</h3><p>Adaptation du modèle aux panneaux d'autres pays ou aux caméras spécifiques d'un client.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hypothèse de volume</h2>
+      <p>Conformément à l'énoncé du projet, nous retenons <strong>10 000 000 de clients par an avec une prédiction chacun</strong>.
+        Nous l'interprétons comme <strong>10 millions de véhicules équipés par an</strong>, avec
+        <strong>1 prédiction comptée par véhicule</strong>, soit 10 millions de prédictions par an.
+        C'est sur cette base que sont calculées l'énergie et les émissions par prédiction extrapolées.</p>
+    </section>
+
+    <section>
+      <h2>L'équipe</h2>
+      <table>
+        <thead><tr><th>Rôle</th><th>Nombre</th><th>Missions</th></tr></thead>
+        <tbody>
+          <tr><td>Direction générale (CEO)</td><td>1</td><td>Stratégie, financement, relations constructeurs</td></tr>
+          <tr><td>Responsable commercial</td><td>1</td><td>Prospection des constructeurs et équipementiers, contrats de licence</td></tr>
+          <tr><td>Ingénieurs Machine Learning</td><td>3</td><td>Données, entraînement, évaluation et fine-tuning des modèles</td></tr>
+          <tr><td>Développeurs logiciels</td><td>2</td><td>API, intégration embarquée, site web</td></tr>
+          <tr><td>Ingénieur DevOps / validation</td><td>1</td><td>Serveurs, déploiement, tests de conformité</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    RoadSense — projet fictif réalisé dans le cadre du cours Numérique Durable (EFREI, 2026-2027).
+    Données : GTSRB, Institut für Neuroinformatik, Ruhr-Universität Bochum.
+  </footer>
+</body>
+</html>

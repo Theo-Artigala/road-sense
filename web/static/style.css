@@ -1,0 +1,94 @@
+/* Feuille de style RoadSense — polices système uniquement, aucune ressource externe */
+:root {
+  --bleu: #12355b;
+  --rouge: #c8102e;
+  --gris: #f3f4f6;
+  --texte: #1f2937;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texte);
+  line-height: 1.5;
+}
+
+header {
+  background: var(--bleu);
+  color: #fff;
+}
+
+.barre {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.8rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.logo { font-weight: 700; font-size: 1.3rem; color: #fff; text-decoration: none; }
+.logo span { color: #ffcf33; }
+
+nav a { color: #fff; margin-left: 1rem; text-decoration: none; }
+nav a:hover, nav a[aria-current] { text-decoration: underline; }
+
+main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+
+.hero { padding: 2rem 0 1rem; }
+.hero h1 { font-size: 2rem; margin: 0 0 0.5rem; color: var(--bleu); }
+
+h2 { color: var(--bleu); border-bottom: 3px solid var(--rouge); display: inline-block; padding-bottom: 0.2rem; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.carte { background: var(--gris); border-radius: 8px; padding: 1rem; }
+.carte h3 { margin-top: 0; }
+
+.encadre {
+  border-left: 5px solid var(--rouge);
+  background: #fff5f5;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+}
+
+.bouton {
+  display: inline-block;
+  background: var(--rouge);
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bouton:disabled { opacity: 0.5; cursor: default; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #d1d5db; padding: 0.4rem 0.6rem; text-align: left; }
+th { background: var(--gris); }
+
+/* Page démo */
+.exemples { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.exemples button { border: 2px solid transparent; background: none; padding: 0; cursor: pointer; border-radius: 6px; }
+.exemples button:hover, .exemples button:focus { border-color: var(--rouge); }
+.exemples img { display: block; width: 64px; height: 64px; border-radius: 4px; }
+
+#apercu { width: 128px; height: 128px; object-fit: contain; background: var(--gris); border-radius: 8px; image-rendering: pixelated; }
+
+.resultat { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+#sortie dl { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; margin: 0; }
+#sortie dt { font-weight: 600; }
+#sortie dd { margin: 0; }
+.erreur { color: var(--rouge); }
+
+footer { text-align: center; font-size: 0.85rem; color: #6b7280; padding: 2rem 1rem; }
