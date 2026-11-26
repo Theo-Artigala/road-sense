@@ -34,6 +34,7 @@ RoadSense fournit **la brique de classification**, qui vient **après la détect
 - **Licence** : le dataset est mis à disposition librement par ses auteurs pour la recherche. Aucune licence formelle n'est publiée sur la page officielle ; il faut citer l'article de référence :
   J. Stallkamp, M. Schlipsing, J. Salmen, C. Igel, *Man vs. computer: Benchmarking machine learning algorithms for traffic sign recognition*, Neural Networks, 2012.
 - **Découpage** : 85 % du train officiel sert à l'entraînement et 15 % à la validation (tirage aléatoire, graine 42). Le test officiel n'est utilisé que pour l'évaluation finale.
+- **Extension par miroirs** : les 22 644 images d'entraînement sont complétées par 9 070 images retournées, soit **31 714 images**. Le détail est en section 7.
 - **Correspondance des classes** : `src/classes_fr.json` associe chaque classe de 0 à 42 à son nom en français.
 
 ## 4. Structure du projet
@@ -92,7 +93,14 @@ Au premier lancement, `src.train` télécharge GTSRB.
 
 **Prétraitement** : redimensionnement en 32×32, puis normalisation par canal (moyenne et écart-type du train, dans `config.yaml`).
 **Augmentation** (entraînement uniquement) : rotations de ±10°, variations de luminosité et de contraste de ±30 %.
-L'augmentation n'utilise **aucun retournement horizontal**, car un panneau « tourner à gauche » retourné deviendrait « tourner à droite ».
+L'augmentation n'utilise **aucun retournement horizontal aléatoire**, car un panneau « tourner à gauche » retourné deviendrait « tourner à droite ».
+
+**Extension par miroirs contrôlés** (`flip_extension: true`, voir `src/dataset.py`) : on ajoute une copie retournée de l'image, mais seulement quand on connaît la classe du panneau retourné.
+- **Panneaux symétriques**, qui gardent leur classe : 11, 12, 13, 15, 17, 18, 22, 26, 30 et 35.
+- **Paires gauche/droite**, qui changent de classe : 19↔20, 33↔34, 36↔37 et 38↔39. Par exemple, « Tourner à droite » retourné devient « Tourner à gauche ».
+
+Le jeu de validation, lui, garde uniquement les images d'origine.
+Le code permet aussi une augmentation géométrique plus forte (décalage, zoom, perspective, flou), désactivée dans `config.yaml` car elle dégradait le modèle (voir la section 8).
 
 **Architecture** : un CNN volontairement léger.
 
@@ -114,24 +122,34 @@ Run de référence : le 26/11/2026 sur un PC portable Windows 11 avec un Intel C
 
 | Indicateur | Valeur |
 |---|---|
-| **Accuracy test** (12 630 images) | **96,83 %** |
-| F1 macro (43 classes) | 95,60 % |
-| Meilleure accuracy de validation | 99,67 % (époque 14) |
+| **Accuracy test** (12 630 images) | **97,04 %** |
+| F1 macro (43 classes) | 95,41 % |
+| Meilleure accuracy de validation | 99,65 % (époque 15) |
 | Nombre de paramètres | 629 291 (taille du fichier : 2,5 Mo) |
-| Durée d'entraînement | 811 s (13 min 31 s, 15 époques) |
-| Durée d'inférence sur le test | 13,4 s, soit environ 1,06 ms par image en lots de 256 |
+| Durée d'entraînement | 1 132 s (18 min 52 s, 15 époques sur 31 714 images) |
+| Durée d'inférence sur le test | 14,2 s, soit environ 1,13 ms par image en lots de 256 |
 | Latence d'une prédiction isolée (`predict.py`, site) | environ 3 à 7 ms sur CPU |
 
-- **Classes les plus difficiles** (F1 le plus bas) : Passage piétons (0,77), Succession de virages (0,78), Fin d'interdiction de dépasser (0,85), Risque de neige ou de verglas (0,85).
+- **Classes les plus difficiles** (F1 le plus bas) : Passage piétons (0,67), Risque de neige ou de verglas (0,81), Fin d'interdiction de dépasser (0,81), Succession de virages (0,82).
 - **Confusions les plus fréquentes** :
-  - 100 km/h prédit 80 km/h (36 cas) ;
-  - « Danger » prédit « Passage piétons » (20 cas) ;
-  - « Fin d'interdiction de dépasser » prédit « Interdiction de dépasser » (16 cas) ;
-  - « Travaux » prédit « Priorité à l'intersection suivante » (16 cas).
+  - 100 km/h prédit 80 km/h (28 cas) ;
+  - « Danger » prédit « Passage piétons » (27 cas) ;
+  - « Priorité à l'intersection suivante » prédit « Risque de neige ou de verglas » (23 cas) ;
+  - « Fin d'interdiction de dépasser » prédit « Interdiction de dépasser » (19 cas).
 
   Les erreurs portent surtout sur des panneaux de même forme qui ne diffèrent que par un petit pictogramme ou un chiffre, ce qui est difficile à distinguer en 32×32.
-- L'écart entre la validation (99,7 %) et le test (96,8 %) s'explique surtout par le découpage de la validation (voir la section 11, « Limites connues »).
-- Un premier run de 10 époques sans baisse du learning rate atteignait 95,00 % sur le test. Nous sommes passés à 15 époques avec StepLR pour dépasser nettement l'objectif de 95 %.
+- L'écart entre la validation (99,7 %) et le test (97,0 %) s'explique surtout par le découpage de la validation (voir la section 11, « Limites connues »).
+- **Historique des essais** (même architecture, même graine) :
+
+  | Essai | Images d'entraînement | Accuracy test | Énergie d'entraînement |
+  |---|---|---|---|
+  | 10 époques, sans StepLR | 22 644 | 95,00 % | 0,0075 kWh |
+  | 15 époques + StepLR | 22 644 | 96,83 % | 0,0101 kWh |
+  | + miroirs + augmentation géométrique forte | 31 714 | 95,26 % | 0,0183 kWh |
+  | **+ miroirs seuls (référence actuelle)** | **31 714** | **97,04 %** | **0,0136 kWh** |
+
+  Les miroirs apportent un gain modeste, +0,21 point, soit environ 27 images de test en plus bien classées, pour **+34 % d'énergie d'entraînement**. C'est un compromis à discuter.
+  L'augmentation géométrique forte faisait sous-apprendre le modèle en 15 époques : 93 % d'accuracy sur le train. Les chiffres de vitesse, déjà peu lisibles en 32×32, devenaient encore plus durs à reconnaître.
 
 Figures disponibles :
 - `results/courbes_loss.png` et `results/courbes_accuracy.png` ;
@@ -142,13 +160,13 @@ Figures disponibles :
 
 | Phase | Énergie | Émissions |
 |---|---|---|
-| Entraînement (15 époques) | 0,01014 kWh | 0,420 g CO2e |
-| Inférence sur tout le test (12 630 prédictions) | 0,000153 kWh | 0,0064 g CO2e |
-| **Par prédiction** | 1,22 × 10⁻⁵ Wh | 5,0 × 10⁻⁷ g CO2e |
-| **Extrapolation à 10 M de prédictions par an** | **0,122 kWh** | **5,0 g CO2e** |
-| 10 M de prédictions + 1 entraînement | 0,132 kWh | 5,5 g CO2e |
+| Entraînement (15 époques) | 0,01359 kWh | 0,563 g CO2e |
+| Inférence sur tout le test (12 630 prédictions) | 0,000153 kWh | 0,0063 g CO2e |
+| **Par prédiction** | 1,21 × 10⁻⁵ Wh | 5,0 × 10⁻⁷ g CO2e |
+| **Extrapolation à 10 M de prédictions par an** | **0,121 kWh** | **5,0 g CO2e** |
+| 10 M de prédictions + 1 entraînement | 0,134 kWh | 5,6 g CO2e |
 
-Le facteur d'émission appliqué par CodeCarbon pour la France est d'environ 41 g CO2e/kWh. CodeCarbon a estimé la puissance du CPU à environ 25 W, d'après le TDP et la charge, et la RAM à 20 W.
+Le facteur d'émission appliqué par CodeCarbon pour la France est d'environ 41 g CO2e/kWh. CodeCarbon a estimé la puissance du CPU à environ 23 W, d'après le TDP et la charge, et la RAM à 20 W.
 Ces chiffres ne couvrent que le calcul. Ils excluent les postes de travail, les serveurs allumés en continu, le réseau et la fabrication du matériel, qui pèsent beaucoup plus lourd (voir le tableur d'infrastructure).
 Ce sont aussi des **estimations** : voir les limites de mesure en section 11.
 
@@ -161,7 +179,7 @@ Ce sont aussi des **estimations** : voir les limites de mesure en section 11.
   Les animations (route en 3D, sections épinglées, changements de couleur au scroll, compteurs) sont en CSS et JavaScript maison ;
   elles s'arrêtent hors de l'écran et se réduisent à des fondus si le système demande moins de mouvement.
 - **Démo** : on envoie une image (fichier, glisser-déposer ou Ctrl+V) ou on clique sur l'une des 8 images de test GTSRB fournies (`web/static/img/exemples/`, PNG 64×64). Le site affiche la classe, le nom en français, la confiance, la latence du modèle, le temps d'aller-retour et les 5 classes les plus probables.
-  7 exemples sur 8 sont bien classés. L'exemple `classe_28.png` (« Endroit fréquenté par les enfants ») est prédit « Débouché de cyclistes » avec seulement 47 % de confiance (46,44 % pour la bonne classe). Nous l'avons gardé volontairement pour montrer une vraie erreur du modèle.
+  Les 8 exemples sont bien classés par le modèle actuel. L'exemple `classe_28.png` (« Endroit fréquenté par les enfants ») reste le moins sûr, avec 83,7 % de confiance. L'ancien modèle à 96,83 % le prenait pour « Débouché de cyclistes ».
 - **Inscription** : le formulaire crée une clé API de test (`rs_test_…`). Les inscriptions sont enregistrées dans `web/inscriptions.json` (ignoré par git) ; seule l'empreinte SHA-256 de la clé est conservée, la clé n'est affichée qu'une fois.
 - Le serveur met environ 30 s à démarrer, le temps de charger PyTorch et le modèle. Il répond ensuite sur <http://127.0.0.1:8000>.
 

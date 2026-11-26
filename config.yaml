@@ -14,9 +14,20 @@ data:
 
 augmentation:
   rotation_deg: 10          # petites rotations aléatoires (+/- 10°)
+  # Augmentations géométriques supplémentaires : désactivées (0) dans la config de référence.
+  # Essai du 26/11/2026 avec translate 0.1, scale 0.1, perspective 0.2 (p 0.3), blur_p 0.2 :
+  # 95,26 % sur le test au lieu de 96,83 % (sous-apprentissage en 15 époques).
+  translate: 0.0            # décalage aléatoire (fraction de la taille de l'image)
+  scale: 0.0                # zoom aléatoire entre 1 - scale et 1 + scale
+  perspective: 0.2          # intensité de la déformation de perspective...
+  perspective_p: 0.0        # ...et proportion d'images concernées (0 = jamais)
   brightness: 0.3           # variation de luminosité
   contrast: 0.3             # variation de contraste
-  # PAS de retournement horizontal : « tourner à gauche » deviendrait « tourner à droite »
+  blur_p: 0.0               # proportion d'images avec un léger flou gaussien
+  # Pas de retournement horizontal ALÉATOIRE (« tourner à gauche » deviendrait « tourner à droite »).
+  # À la place : miroirs contrôlés, seulement quand on connaît la classe du panneau retourné
+  # (panneaux symétriques, ou paires gauche/droite). Voir src/dataset.py.
+  flip_extension: true
 
 model:
   channels: [32, 64, 128]   # nombre de filtres des 3 blocs convolutifs

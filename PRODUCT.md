@@ -19,7 +19,7 @@ RoadSense (start-up fictive B2B) fournit la seconde brique de la chaîne de perc
 
 ## Positioning
 
-Un modèle minuscule et sobre : 629 291 paramètres (2,5 Mo), 96,83 % d'accuracy sur le test GTSRB, quelques millisecondes par prédiction sur CPU, environ 5 g CO2e pour 10 millions de prédictions par an (mix français). La limite est assumée : il ne localise pas les panneaux dans une image complète.
+Un modèle minuscule et sobre : 629 291 paramètres (2,5 Mo), 97,04 % d'accuracy sur le test GTSRB, quelques millisecondes par prédiction sur CPU, environ 5 g CO2e pour 10 millions de prédictions par an (mix français). La limite est assumée : il ne localise pas les panneaux dans une image complète.
 
 ## Operating Context
 
@@ -41,7 +41,7 @@ Un modèle minuscule et sobre : 629 291 paramètres (2,5 Mo), 96,83 % d'accuracy
 ## Evidence on Hand
 
 - `results/metrics.json` : accuracy, F1 macro, énergie et émissions mesurées par CodeCarbon, extrapolation 10 M.
-- `web/static/img/exemples/` : 8 images de test GTSRB (PNG 64×64). `classe_28.png` est volontairement mal classée (47 %).
+- `web/static/img/exemples/` : 8 images de test GTSRB (PNG 64×64). `classe_28.png` est l'exemple le moins sûr (83,7 % de confiance avec le modèle actuel).
 - Aucun client réel, aucun témoignage, aucun prix : ne rien inventer de ce type.
 
 ## Product Principles

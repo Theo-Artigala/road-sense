@@ -11,7 +11,7 @@
     { f: "01", classe: 1, nom: "Limitation 30 km/h", conf: "> 99,99 %" },
     { f: "40", classe: 40, nom: "Carrefour giratoire", conf: "> 99,99 %" },
     { f: "13", classe: 13, nom: "Cédez le passage", conf: "> 99,99 %" },
-    { f: "28", classe: 29, nom: "Débouché de cyclistes", conf: "46,87 % · c'était « enfants »", erreur: true },
+    { f: "28", classe: 28, nom: "Endroit fréquenté par les enfants", conf: "83,67 %" },
     { f: "25", classe: 25, nom: "Travaux", conf: "> 99,99 %" },
     { f: "33", classe: 33, nom: "Tourner à droite", conf: "> 99,99 %" },
     { f: "17", classe: 17, nom: "Sens interdit", conf: "> 99,99 %" },

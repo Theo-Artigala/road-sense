@@ -47,7 +47,7 @@
             <text style="font-family: var(--lettrage); font-weight: 800; font-size: 10px; letter-spacing: .2em; fill: #f2f0e9">
               <textPath href="#cercle-impact" textLength="312" lengthAdjust="spacing">5 G CO2E PAR AN · 10 M DE PRÉDICTIONS ·</textPath>
             </text>
-            <text x="60" y="58" text-anchor="middle" style="font-family: var(--lettrage); font-weight: 800; font-size: 15px; fill: #17171a">0,122</text>
+            <text x="60" y="58" text-anchor="middle" style="font-family: var(--lettrage); font-weight: 800; font-size: 15px; fill: #17171a">0,121</text>
             <text x="60" y="72" text-anchor="middle" style="font-family: var(--lettrage); font-weight: 800; font-size: 8px; letter-spacing: .1em; fill: #17171a">KWH / AN</text>
           </svg>
         </div>
@@ -85,25 +85,25 @@
           <h2 id="titre-bilan" class="titre-section"><span class="peint">Le bilan</span></h2>
         </div>
         <dl class="chiffres">
-          <div class="chiffre" data-reveal style="--i:0"><dt>d'énergie d'inférence par an pour 10 M de prédictions</dt><dd><span data-compte="0.122" data-decimales="3">0,122</span><small>kWh</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:0"><dt>d'énergie d'inférence par an pour 10 M de prédictions</dt><dd><span data-compte="0.121" data-decimales="3">0,121</span><small>kWh</small></dd></div>
           <div class="chiffre" data-reveal style="--i:1"><dt>émis par an pour ces 10 M de prédictions</dt><dd><span data-compte="5.0" data-decimales="1">5,0</span><small>g CO2e</small></dd></div>
           <div class="chiffre" data-reveal style="--i:2"><dt>par prédiction (1,2 × 10⁻⁵ Wh)</dt><dd><span data-compte="0.012" data-decimales="3">0,012</span><small>mWh</small></dd></div>
-          <div class="chiffre" data-reveal style="--i:3"><dt>avec un entraînement complet en plus (0,132 kWh)</dt><dd><span data-compte="5.5" data-decimales="1">5,5</span><small>g CO2e</small></dd></div>
+          <div class="chiffre" data-reveal style="--i:3"><dt>avec un entraînement complet en plus (0,134 kWh)</dt><dd><span data-compte="5.6" data-decimales="1">5,6</span><small>g CO2e</small></dd></div>
         </dl>
 
         <div class="comparaison" data-progress>
           <h3 class="etape-titre" style="margin-top: 3rem">Où part l'énergie</h3>
           <div class="barre-energie" style="--v:1">
-            <div class="barre-energie-tete"><span>10 M de prédictions, sur un an</span><b>0,1215 kWh</b></div><i></i>
+            <div class="barre-energie-tete"><span>10 M de prédictions, sur un an</span><b>0,1209 kWh</b></div><i></i>
             <small>Extrapolation à partir de la mesure par prédiction.</small>
           </div>
-          <div class="barre-energie" style="--v:0.0834">
-            <div class="barre-energie-tete"><span>Entraînement (15 époques, 13 min 31 s)</span><b>0,0101 kWh</b></div><i></i>
+          <div class="barre-energie" style="--v:0.1124">
+            <div class="barre-energie-tete"><span>Entraînement (15 époques, 18 min 52 s)</span><b>0,0136 kWh</b></div><i></i>
             <small>Mesuré une fois avec CodeCarbon.</small>
           </div>
           <div class="barre-energie" style="--v:0.0013">
             <div class="barre-energie-tete"><span>Évaluation sur les 12 630 images de test</span><b>0,00015 kWh</b></div><i></i>
-            <small>13,4 s d'inférence en lots de 256.</small>
+            <small>14,2 s d'inférence en lots de 256.</small>
           </div>
         </div>
       </div>
@@ -117,11 +117,11 @@
           <h2 id="titre-fiche" class="titre-section"><span class="peint">Fiche technique</span></h2>
         </div>
         <dl class="fiche" data-reveal>
-          <div><dt>Accuracy sur le test<small>12 630 images jamais vues</small></dt><dd>96,83 %</dd></div>
-          <div><dt>F1 macro<small>moyenne sur les 43 classes</small></dt><dd>95,60 %</dd></div>
+          <div><dt>Accuracy sur le test<small>12 630 images jamais vues</small></dt><dd>97,04 %</dd></div>
+          <div><dt>F1 macro<small>moyenne sur les 43 classes</small></dt><dd>95,41 %</dd></div>
           <div><dt>Paramètres<small>fichier du modèle : 2,5 Mo</small></dt><dd>629 291</dd></div>
           <div><dt>Latence d'une prédiction<small>image isolée, sur CPU</small></dt><dd>3 à 7 ms</dd></div>
-          <div><dt>Latence en lot<small>lots de 256 images</small></dt><dd>1,06 ms</dd></div>
+          <div><dt>Latence en lot<small>lots de 256 images</small></dt><dd>1,13 ms</dd></div>
           <div><dt>Facteur d'émission<small>mix électrique français (CodeCarbon)</small></dt><dd>≈ 41 g/kWh</dd></div>
         </dl>
         <p class="source">Source : <code>results/metrics.json</code>, run du 26/11/2026 sur un Intel Core Ultra 7 155H sans GPU.</p>
