@@ -168,6 +168,7 @@ Il n'est **pas nécessaire de réentraîner le modèle** : `models/roadsense_cnn
 Fichiers du front, tous dans `web/static/` :
 - `index.html` : la page de présentation ;
 - `demo.html` et `demo.js` : la page de démo ;
+- `lecteur.js` : le « lecteur » partagé par les deux pages (image → vue 32 × 32 du modèle → résultat), plus la lecture automatique des exemples sur l'accueil ;
 - `style.css` : la feuille de style commune ;
 - `img/exemples/` : les images d'exemple.
 

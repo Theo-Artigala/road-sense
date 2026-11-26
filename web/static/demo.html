@@ -5,51 +5,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Démo client — RoadSense</title>
   <meta name="description" content="Envoyez une image de panneau routier et obtenez la classe prédite par le modèle RoadSense.">
+  <meta name="theme-color" content="#1e1f22">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231e1f22'/%3E%3Cpath d='M13 29V13H9l7-10 7 10h-4v16z' fill='%23f2c21b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="f-droit" viewBox="0 0 24 64"><path d="M8 64V22H2l10-22 10 22h-6v42z" fill="currentColor"/></symbol>
+    <symbol id="i-alerte" viewBox="0 0 20 20"><path d="M10 2 19 18H1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8v4.5M10 14.6v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-depot" viewBox="0 0 44 44"><path d="M22 30V6M13 15l9-9 9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/><path d="M5 27v11h34V27" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  </svg>
+
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <div class="axe" aria-hidden="true"></div>
+
+  <header class="entete">
     <div class="barre">
-      <a class="logo" href="/">Road<span>Sense</span></a>
-      <nav>
+      <a class="logo" href="/" aria-label="RoadSense, accueil">
+        <svg viewBox="0 0 24 64" aria-hidden="true"><use href="#f-droit"/></svg>
+        <span class="peint">Road<span>Sense</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
         <a href="/">Présentation</a>
         <a href="/demo" aria-current="page">Démo client</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <h1>Démo client</h1>
-    <p>Envoyez l'image d'un panneau <strong>déjà recadré</strong> (comme dans GTSRB) ou cliquez sur un exemple.
-      Le modèle renvoie la classe, son nom, la confiance et le temps de prédiction côté serveur.</p>
-
-    <h2>1. Choisir une image</h2>
-    <form id="formulaire">
-      <input type="file" id="fichier" name="image" accept="image/*">
-      <button class="bouton" type="submit" id="envoyer" disabled>Classifier</button>
-    </form>
-
-    <p>Ou essayer une image du jeu de test GTSRB :</p>
-    <div class="exemples" id="exemples">
-      <button type="button" data-src="/static/img/exemples/classe_01.png"><img src="/static/img/exemples/classe_01.png" alt="Exemple : limitation 30 km/h" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_13.png"><img src="/static/img/exemples/classe_13.png" alt="Exemple : cédez le passage" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_14.png"><img src="/static/img/exemples/classe_14.png" alt="Exemple : stop" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_17.png"><img src="/static/img/exemples/classe_17.png" alt="Exemple : sens interdit" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_25.png"><img src="/static/img/exemples/classe_25.png" alt="Exemple : travaux" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_28.png"><img src="/static/img/exemples/classe_28.png" alt="Exemple : enfants" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_33.png"><img src="/static/img/exemples/classe_33.png" alt="Exemple : tourner à droite" width="64" height="64"></button>
-      <button type="button" data-src="/static/img/exemples/classe_40.png"><img src="/static/img/exemples/classe_40.png" alt="Exemple : giratoire" width="64" height="64"></button>
+  <main id="contenu">
+    <div class="demo-tete">
+      <h1><span class="peint">Démo client</span></h1>
+      <p>Envoyez l'image d'un panneau <strong>déjà recadré</strong> (comme dans GTSRB) ou cliquez sur un exemple.
+        Le modèle renvoie la classe, son nom, la confiance et le temps de prédiction côté serveur.</p>
+      <p class="etat-serveur" id="etat-serveur" role="status">Connexion au serveur…</p>
     </div>
 
-    <h2>2. Résultat</h2>
-    <div class="resultat">
-      <img id="apercu" alt="Aperçu de l'image envoyée" width="128" height="128">
-      <div id="sortie"><p>Aucune image envoyée pour l'instant.</p></div>
+    <div class="atelier">
+      <section aria-labelledby="etape-1">
+        <h2 class="etape-titre" id="etape-1">1. Choisir une image</h2>
+
+        <label class="depot" id="depot">
+          <input type="file" id="fichier" name="image" accept="image/*">
+          <span>
+            <svg class="depot-icone" aria-hidden="true"><use href="#i-depot"/></svg>
+            <strong>Déposez une image ici</strong>
+            <span>ou <u>parcourez vos fichiers</u><span class="coller">, ou collez-la avec <kbd>Ctrl</kbd> + <kbd>V</kbd></span></span>
+          </span>
+        </label>
+
+        <p class="exemples-titre" id="exemples-titre">Ou essayez une image du jeu de test GTSRB :</p>
+        <div class="exemples" id="exemples" role="group" aria-labelledby="exemples-titre">
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_01.png" data-attendu="Limitation de vitesse 30 km/h"><img src="/static/img/exemples/classe_01.png" alt="Exemple : limitation 30 km/h" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_13.png" data-attendu="Cédez le passage"><img src="/static/img/exemples/classe_13.png" alt="Exemple : cédez le passage" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_14.png" data-attendu="Stop"><img src="/static/img/exemples/classe_14.png" alt="Exemple : stop" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_17.png" data-attendu="Sens interdit"><img src="/static/img/exemples/classe_17.png" alt="Exemple : sens interdit" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_25.png" data-attendu="Travaux"><img src="/static/img/exemples/classe_25.png" alt="Exemple : travaux" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_28.png" data-attendu="Endroit fréquenté par les enfants"><img src="/static/img/exemples/classe_28.png" alt="Exemple : enfants" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_33.png" data-attendu="Tourner à droite"><img src="/static/img/exemples/classe_33.png" alt="Exemple : tourner à droite" width="64" height="64"></button>
+          <button type="button" aria-pressed="false" data-src="/static/img/exemples/classe_40.png" data-attendu="Carrefour à sens giratoire"><img src="/static/img/exemples/classe_40.png" alt="Exemple : giratoire" width="64" height="64"></button>
+        </div>
+        <p class="exemples-note">L'exemple « enfants » est volontairement gardé : le modèle s'y trompe, avec une confiance faible.</p>
+
+      </section>
+
+      <section aria-labelledby="etape-2">
+        <h2 class="etape-titre" id="etape-2">2. Résultat</h2>
+
+        <figure class="lecteur lecteur-demo" id="lecteur-demo" data-phase="vide">
+          <div class="lecteur-cadre">
+            <img class="lecteur-source" id="apercu" alt="" width="128" height="128">
+            <canvas class="lecteur-pixels" width="32" height="32" aria-hidden="true"></canvas>
+            <div class="lecteur-grille" aria-hidden="true"></div>
+            <div class="lecteur-balayage" aria-hidden="true"></div>
+            <span class="lecteur-etiquette" aria-hidden="true">Vue du modèle · 32 × 32 px</span>
+            <p class="lecteur-attente">Aucune image envoyée pour l'instant.</p>
+          </div>
+          <figcaption class="lecteur-sortie" id="sortie" aria-live="polite">
+            <p class="resultat-meta">Le cadre montrera l'image telle que le modèle la voit : réduite à 32 × 32 pixels.</p>
+          </figcaption>
+        </figure>
+
+        <div class="journal" id="journal" hidden>
+          <h2 class="etape-titre">Dernières lectures</h2>
+          <ol id="journal-liste"></ol>
+        </div>
+      </section>
     </div>
   </main>
 
-  <footer>RoadSense — démonstration locale. Le modèle tourne sur le serveur FastAPI.</footer>
+  <footer class="pied">
+    <div class="pied-interieur">
+      <p>RoadSense — démonstration locale. Le modèle tourne sur le serveur FastAPI.</p>
+    </div>
+  </footer>
 
+  <script src="/static/lecteur.js"></script>
   <script src="/static/demo.js"></script>
 </body>
 </html>
