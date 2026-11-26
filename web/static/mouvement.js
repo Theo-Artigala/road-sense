@@ -1,6 +1,6 @@
 // Moteur de mouvement RoadSense — JavaScript pur, sans librairie.
 // Défilement amorti, progression au scroll, thèmes de couleur, apparitions,
-// compteurs, ruban de panneaux, inclinaison des cartes, curseur, menu mobile.
+// compteurs, ruban de panneaux, inclinaison des cartes, menu mobile.
 // Tout s'arrête ou se simplifie avec prefers-reduced-motion.
 
 (() => {
@@ -304,30 +304,6 @@
       });
       el.addEventListener("pointerleave", () => { el.style.translate = "0 0"; });
     }
-
-    // curseur : un anneau qui suit avec retard et grossit sur ce qui se clique
-    const anneau = document.createElement("div");
-    anneau.className = "curseur";
-    anneau.setAttribute("aria-hidden", "true");
-    document.body.append(anneau);
-    let ax = innerWidth / 2, ay = innerHeight / 2, sx = ax, sy = ay, actif = false;
-    const suivre = () => {
-      ax += (sx - ax) * 0.2;
-      ay += (sy - ay) * 0.2;
-      anneau.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
-      if (Math.abs(sx - ax) > 0.1 || Math.abs(sy - ay) > 0.1) requestAnimationFrame(suivre);
-      else actif = false;
-    };
-    addEventListener("pointermove", (e) => {
-      sx = e.clientX;
-      sy = e.clientY;
-      anneau.dataset.visible = "";
-      anneau.toggleAttribute("data-survol", !!e.target.closest("a, button, label, input, select, [data-tilt]"));
-      if (!actif) { actif = true; requestAnimationFrame(suivre); }
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => anneau.removeAttribute("data-visible"));
-    addEventListener("pointerdown", () => anneau.setAttribute("data-appui", ""));
-    addEventListener("pointerup", () => anneau.removeAttribute("data-appui"));
   }
 
   // -------------------------------------------------------------------------
