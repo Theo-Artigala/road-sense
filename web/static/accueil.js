@@ -57,7 +57,9 @@
       const vx = L / 2;
       const vy = H * 0.46;
       const ecart = 760; // au-delà des lignes de rive (la chaussée fait 1 050 unités de large)
-      const x = vx + p.cote * ecart * s;
+      // sur grand écran, le texte occupe la gauche : tous les panneaux passent à droite
+      const cote = L >= 768 ? 1 : p.cote;
+      const x = vx + cote * ecart * s;
       const sol = vy + (H - vy) * s * 1.05;
       const tx = x - 100 * S;
       const ty = sol - 460 * S;

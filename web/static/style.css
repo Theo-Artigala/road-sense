@@ -130,7 +130,8 @@ h1, h2, h3 { margin: 0; }
   text-transform: uppercase;
   line-height: 0.86;
   letter-spacing: -0.012em;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   transform: scaleY(var(--etire));
   transform-origin: 0 100%;
   margin-top: calc((var(--etire) - 1) * 0.86em);
@@ -274,7 +275,7 @@ html.js [data-reveal].visible {
   line-height: 1;
   padding-top: 0.45rem;
 }
-.logo .peint { --etire: 1.55; }
+.logo .peint { --etire: 1.55; white-space: nowrap; }
 .logo .peint span { color: var(--accent); }
 .logo svg { width: 0.9rem; height: auto; flex: none; margin-bottom: 0.05rem; color: var(--accent); transition: transform 400ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
@@ -660,7 +661,7 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
 .scene-texte h1 .peint { --etire: 1.7; }
 .scene-texte h1 .jaune { color: var(--jaune); }
 .scene-texte > p { color: #dedcd5; font-size: clamp(1.05rem, 1.5vw, 1.25rem); max-width: 32rem; text-shadow: 0 1px 12px rgb(0 0 0 / 0.7); }
-.scene-texte .actions { margin-top: 1.25rem; }
+.scene-texte .actions { margin-top: 1.25rem; width: fit-content; }
 .scene .bouton { background: var(--blanc); color: #17171a; }
 .scene .bouton::before { background: var(--jaune); }
 .scene .bouton:hover { color: #17171a; }
@@ -808,10 +809,11 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
 
 .roue-disque {
   position: relative;
-  width: min(92vw, 46rem);
+  width: min(60vw, 46rem);
   aspect-ratio: 1;
   justify-self: end;
-  margin-right: min(-12vw, -6rem);
+  /* la roue déborde à droite de l'écran, jamais sur le texte à gauche */
+  margin-right: calc(-1 * clamp(6rem, 16vw, 14rem));
 }
 .roue-anneau {
   position: absolute;
@@ -940,7 +942,7 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
   padding-top: var(--entete);
 }
 .horizontal-tete { margin-bottom: clamp(1.25rem, 3vh, 2.5rem); }
-.horizontal-tete .titre-section { margin-bottom: 0.5rem; }
+.horizontal-tete .titre-section { margin-bottom: 0.5rem; font-size: clamp(2rem, min(7vw, 8svh), 4.6rem); }
 .piste {
   display: flex;
   gap: clamp(1rem, 3vw, 2.5rem);
@@ -1104,6 +1106,7 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
 .section-serree { padding: clamp(4rem, 9vw, 7rem) 0; }
 
 .deux-colonnes { display: grid; gap: clamp(2rem, 5vw, 5rem); }
+.deux-colonnes > * { min-width: 0; }
 @media (min-width: 56rem) {
   .deux-colonnes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
@@ -1191,15 +1194,15 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
 }
 .page-tete-deco {
   position: absolute;
-  right: max(-6rem, calc((100vw - var(--largeur)) / 2 - 4rem));
+  right: max(-6rem, calc((100vw - var(--largeur)) / 2 - 12rem));
   top: calc(var(--entete) + 1rem);
-  width: clamp(14rem, 34vw, 30rem);
+  width: clamp(12rem, 26vw, 24rem);
   aspect-ratio: 1;
   pointer-events: none;
 }
 .page-tete-deco svg { width: 100%; height: 100%; }
 @media (max-width: 47.99rem) {
-  .page-tete-deco { opacity: 0.16; right: -7rem; }
+  .page-tete-deco { display: none; }
 }
 
 /* ============================================================
@@ -1208,7 +1211,8 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
 .trajet .piste { align-items: stretch; }
 .etape {
   flex: none;
-  width: min(80vw, 30rem);
+  /* la carte (visuel 4:3 + texte) doit tenir dans la hauteur de l'écran */
+  width: min(80vw, 30rem, calc((100svh - var(--entete) - 18rem) * 4 / 3));
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
@@ -1416,6 +1420,9 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
   color: #9a988f;
 }
 .code pre { margin: 0; padding: 1.1rem 1.1rem 1.25rem; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.65; }
+@media (max-width: 40rem) {
+  .code pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+}
 .c-cle { color: var(--jaune); }
 .c-chaine { color: #9fd8ae; }
 .c-nombre { color: #8fc1ff; }
@@ -1453,6 +1460,7 @@ html[data-menu] .bouton-menu span:nth-child(2) { transform: translateY(-0.275rem
 .points-api code { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; }
 .methode { display: inline-block; padding: 0.1rem 0.4rem; margin-right: 0.4rem; background: var(--accent); color: var(--accent-encre); font-family: var(--mono); font-size: 0.75rem; font-weight: 700; }
 @media (max-width: 40rem) {
+  .points-api code { white-space: normal; overflow-wrap: anywhere; }
   .points-api thead { display: none; }
   .points-api tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--trait); }
   .points-api td { display: block; border: 0; padding: 0.15rem 0; }

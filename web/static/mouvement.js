@@ -73,6 +73,31 @@
   });
 
   // -------------------------------------------------------------------------
+  // 1 bis. Lettrage peint : l'étirement vertical (transform) ne prend pas de
+  // place dans la page. On réserve au-dessus de chaque titre la hauteur
+  // ajoutée, mesurée sur le titre réel (une ou plusieurs lignes).
+  // -------------------------------------------------------------------------
+  function compenserPeint() {
+    for (const el of $$(".peint")) {
+      if (!el.offsetHeight) continue;
+      const cs = getComputedStyle(el);
+      const etire = parseFloat(cs.getPropertyValue("--etire")) || 1;
+      const parent = el.parentElement;
+      const empile = parent.classList.contains("lignes") && getComputedStyle(parent).display !== "flex"
+        && el.previousElementSibling && el.previousElementSibling.classList.contains("peint");
+      const ecart = empile ? parseFloat(cs.fontSize) * 0.1 : 0;
+      el.style.marginTop = `${((etire - 1) * el.offsetHeight + ecart).toFixed(1)}px`;
+    }
+  }
+  compenserPeint();
+  let minuteurPeint;
+  addEventListener("resize", () => {
+    clearTimeout(minuteurPeint);
+    minuteurPeint = setTimeout(compenserPeint, 120);
+  });
+  window.compenserPeint = compenserPeint;
+
+  // -------------------------------------------------------------------------
   // 2. Découpage en mots pour les textes qui se révèlent au scroll
   // -------------------------------------------------------------------------
   for (const bloc of $$("[data-mots]")) {
