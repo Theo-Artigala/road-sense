@@ -5,3 +5,4 @@ __pycache__/
 .codecarbon.config
 powermetrics_log.txt
 web/inscriptions.json
+livraison/
