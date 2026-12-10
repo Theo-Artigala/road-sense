@@ -4,14 +4,33 @@
     {
       "name": "roadsense-web",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "web.app"],
+      "runtimeArgs": [
+        "-m",
+        "web.app"
+      ],
       "port": 8000
     },
     {
       "name": "astrosort-web-audit",
       "runtimeExecutable": "C:/Users/gaspa/va/Scripts/python.exe",
-      "runtimeArgs": ["C:/Users/gaspa/astro_audit/Projet/web/app.py"],
+      "runtimeArgs": [
+        "C:/Users/gaspa/astro_audit/Projet/web/app.py"
+      ],
       "port": 8000
+    },
+    {
+      "name": "roadsense-corrections",
+      "runtimeExecutable": "C:/Users/gaspa/OneDrive/Documents/GitHub/road-sense/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "web.app:app",
+        "--port",
+        "8010",
+        "--app-dir",
+        "C:/Users/gaspa/OneDrive/Documents/GitHub/road-sense/.claude/worktrees/corrections-audit"
+      ],
+      "port": 8010
     }
   ]
 }

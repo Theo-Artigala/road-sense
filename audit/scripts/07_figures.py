@@ -11,6 +11,9 @@ from common import ASTRO_LARGE, OUT
 
 FIG = OUT / "figures"
 ORDER = ["model_128_large", "model_128", "model_64", "model_32"]
+NAME = {"model_128_large": "Grand modèle", "model_128": "Modèle 128 px", "model_64": "Modèle 64 px",
+        "model_32": "Petit modèle", "model_32_opt": "Petit modèle\noptimisé",
+        "model_32_bn": "Petit modèle\n+ normalisation"}
 BLUE, ORANGE, GREY, GREEN = "#2563eb", "#f59e0b", "#94a3b8", "#16a34a"
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
 
@@ -25,19 +28,19 @@ def accuracy_chart(orig):
     w = 0.2
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     series = [
-        ("Validation annoncée par AstroSort", theirs.loc[ORDER, "validation_accuracy"], GREY),
-        ("Test, leur script evaluate_models.py", orig.loc[ORDER, "test_accuracy_eval_script"], ORANGE),
-        ("Test, prétraitement de l'entraînement", orig.loc[ORDER, "test_accuracy"], BLUE),
+        ("Annoncé par AstroSort (validation)", theirs.loc[ORDER, "validation_accuracy"], GREY),
+        ("Test avec leur outil d'évaluation", orig.loc[ORDER, "test_accuracy_eval_script"], ORANGE),
+        ("Test, images préparées comme à l'entraînement", orig.loc[ORDER, "test_accuracy"], BLUE),
         ("Test indépendant (nouvelles zones du ciel)", orig.loc[ORDER, "indep_accuracy"], GREEN),
     ]
     for i, (label, values, color) in enumerate(series):
         bars = ax.bar(x + (i - 1.5) * w, values * 100, w, label=label, color=color)
         ax.bar_label(bars, fmt="%.1f", fontsize=6.5, padding=1)
-    ax.set_xticks(x, ORDER)
+    ax.set_xticks(x, [NAME[m] for m in ORDER])
     ax.set_ylim(80, 101.5)
-    ax.set_ylabel("Accuracy (%)")
+    ax.set_ylabel("Taux de réussite (%)")
     ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, frameon=False)
-    ax.set_title("Accuracy des modèles livrés selon le jeu d'évaluation", fontsize=10)
+    ax.set_title("Taux de réussite des modèles selon les images utilisées", fontsize=10)
     fig.set_size_inches(7.5, 3.9)
     fig.tight_layout()
     fig.savefig(FIG / "report_accuracy.png", dpi=170)
@@ -56,10 +59,10 @@ def confusion_grid(orig):
                     color="white" if v > 375 else "#0f172a", fontsize=10, fontweight="bold")
         ax.set_xticks([0, 1], ["Galaxie", "Étoile"])
         ax.set_yticks([0, 1], ["Galaxie", "Étoile"])
-        ax.set_title(f"{name}\naccuracy {r['indep_accuracy']:.1%}".replace(".", ","), fontsize=8.5)
-        ax.set_xlabel("Prédit", fontsize=8)
-    axes[0].set_ylabel("Réel", fontsize=8)
-    fig.suptitle("Matrices de confusion sur le jeu de test indépendant (750 galaxies, 750 étoiles)",
+        ax.set_title(f"{NAME[name]}\nréussite {r['indep_accuracy']:.1%}".replace(".", ","), fontsize=8.5)
+        ax.set_xlabel("Réponse du modèle", fontsize=8)
+    axes[0].set_ylabel("Vraie catégorie", fontsize=8)
+    fig.suptitle("Matrices de confusion sur le test indépendant (750 galaxies, 750 étoiles)",
                  fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "report_confusion_independent.png", dpi=170)
@@ -68,14 +71,14 @@ def confusion_grid(orig):
 
 def magnitude_chart(orig):
     cols = [c for c in orig.columns if c.startswith("indep_acc_r_")]
-    labels = ["14-17\n(brillants)", "17-18", "18-19", "19-20\n(faibles)"]
+    labels = ["14-17\n(très brillants)", "17-18", "18-19", "19-20\n(peu brillants)"]
     fig, ax = plt.subplots(figsize=(6.5, 3))
     for name, color in zip(ORDER, [BLUE, GREY, ORANGE, GREEN]):
-        ax.plot(labels, orig.loc[name, cols] * 100, marker="o", label=name, color=color)
-    ax.set_ylabel("Accuracy (%)")
-    ax.set_xlabel("Magnitude r de l'objet (SDSS)")
+        ax.plot(labels, orig.loc[name, cols] * 100, marker="o", label=NAME[name], color=color)
+    ax.set_ylabel("Taux de réussite (%)")
+    ax.set_xlabel("Luminosité de l'objet (magnitude)")
     ax.legend(fontsize=7, frameon=False)
-    ax.set_title("Erreurs selon la luminosité (test indépendant)", fontsize=10)
+    ax.set_title("Taux de réussite selon la luminosité (test indépendant)", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "report_magnitude.png", dpi=170)
     plt.close(fig)
@@ -90,10 +93,9 @@ def errors_grid(tag):
     names = {0: "galaxie", 1: "étoile"}
     for ax, (_, row) in zip(axes.ravel(), wrong.iterrows()):
         ax.imshow(Image.open(row["path"]))
-        ax.set_title(f"réel : {names[row['label']]}\nprédit : {names[row['pred']]} (r = {row['r']:.1f})",
+        ax.set_title(f"vraie : {names[row['label']]}\nrépondu : {names[row['pred']]}",
                      fontsize=7.5)
-    fig.suptitle(f"{tag.replace('original_', '')} : erreurs sur les objets les plus brillants "
-                 "(test indépendant)", fontsize=9.5)
+    fig.suptitle("Grand modèle : erreurs sur les objets les plus brillants (test indépendant)", fontsize=9.5)
     fig.tight_layout()
     fig.savefig(FIG / "report_errors.png", dpi=170)
     plt.close(fig)
@@ -104,15 +106,15 @@ def energy_chart(theirs, retrained, opt):
     for name in ORDER:
         rows.append((name, "AstroSort", theirs.loc[name, "energy_kwh"], theirs.loc[name, "validation_accuracy"]))
         if retrained is not None and name in retrained.index:
-            rows.append((name, "rejeu audit", retrained.loc[name, "energy_kwh"],
+            rows.append((name, "refait par l'audit", retrained.loc[name, "energy_kwh"],
                          retrained.loc[name, "validation_accuracy"]))
     if opt is not None:
         for name in opt.index:
-            rows.append((name, "optimisé audit", opt.loc[name, "energy_kwh"], opt.loc[name, "validation_accuracy"]))
+            rows.append((name, "audit", opt.loc[name, "energy_kwh"], opt.loc[name, "validation_accuracy"]))
     df = pd.DataFrame(rows, columns=["model", "source", "kwh", "val"])
     df.to_csv(OUT / "training_energy_comparison.csv", index=False)
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
-    labels = [f"{m}\n({s})" for m, s in zip(df["model"], df["source"])]
+    labels = [f"{NAME[m]}\n({s})" for m, s in zip(df["model"], df["source"])]
     colors = [GREY if s == "AstroSort" else (GREEN if s.startswith("optim") else BLUE) for s in df["source"]]
     bars = ax.bar(range(len(df)), df["kwh"] * 1000, color=colors)
     ax.bar_label(bars, labels=[f"{v * 1000:.1f} Wh" for v in df["kwh"]], fontsize=6.5, padding=1)
@@ -128,7 +130,7 @@ def energy_chart(theirs, retrained, opt):
 def ecoindex_chart():
     df = pd.read_csv(OUT / "ecoindex.csv")
     df = df[~df["page"].str.contains("après une prédiction")]
-    labels = ["V1\nchargement", "V2\nchargement", "V2 + schéma\nà la demande", "+ gzip", "+ sprite et\nchargement différé"]
+    labels = ["V1", "V2", "V2 + schéma\nà la demande", "+ compression", "+ vignettes\nregroupées"]
     fig, ax = plt.subplots(figsize=(7, 2.8))
     colors = [GREY, ORANGE, GREEN, GREEN, GREEN]
     bars = ax.bar(labels, df["score"], color=colors)
@@ -136,7 +138,7 @@ def ecoindex_chart():
                                zip(df["score"], df["grade"], df["ges_g"])], fontsize=7, padding=1)
     ax.set_ylim(0, 105)
     ax.set_ylabel("Score EcoIndex")
-    ax.set_title("EcoIndex du site AstroSort, mesuré et après optimisations (estimation)", fontsize=10)
+    ax.set_title("EcoIndex du site AstroSort : mesuré, puis estimé après améliorations", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "report_ecoindex.png", dpi=170)
     plt.close(fig)

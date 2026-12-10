@@ -273,16 +273,56 @@ L, S = "model_128_large", "model_32"
 
 
 # --------------------------------------------------------------------------- pages
+NAME = {
+    "model_128_large": "Grand modèle",
+    "model_128": "Modèle 128 px",
+    "model_64": "Modèle 64 px",
+    "model_32": "Petit modèle",
+    "model_32_opt": "Petit modèle optimisé",
+    "model_32_bn": "Petit modèle + normalisation",
+}
+PARAM_RATIO = theirs.loc[L, "parameters"] / theirs.loc[S, "parameters"]
+TRAIN_RATIO = theirs.loc[L, "energy_kwh"] / theirs.loc[S, "energy_kwh"]
+
+
+def dur(s):
+    if s < 120:
+        return f"{num(s)} s"
+    if s < 3600:
+        return f"{num(s / 60)} min"
+    hours = int(s // 3600)
+    return f"{hours} h {round((s - hours * 3600) / 60):02d}"
+
+
+def clean_action(text):
+    for old, new in [(" (Wake-on-LAN / iDRAC)", ""), ("serveur GPU R760xa", "serveur GPU"),
+                     ("le R760xa", "le serveur GPU"), ("model_32", "le petit modèle"),
+                     ("sur CPU", "sans carte graphique"), ("postes ML", "stations de calcul"),
+                     ("inférence", "prédiction"), ("->", "→")]:
+        text = text.replace(old, new)
+    return text
+
+
+def eco_label(text):
+    text = text.lstrip("/ ").strip()
+    for old, new in [("+ compression gzip (HTML 32->9 Ko, JSON)", "+ compression des fichiers"),
+                     ("+ 10 vignettes regroupées en 1 sprite, tableaux infra/modèles chargés à la demande",
+                      "+ vignettes regroupées, tableaux chargés à la demande"),
+                     ("chargement initial", "première visite")]:
+        text = text.replace(old, new)
+    return text
+
+
 def cover():
     for _ in range(5):
         doc.add_paragraph()
     t = doc.add_paragraph(style="Title")
     t.add_run("Audit croisé — AstroSort AI")
     p("Numérique Durable (TI516B) · Projet 2026-2027 · Phase 2", size=13, color=BLUE)
-    p("Constats, mesures et recommandations d'optimisation", size=12, color=MUTED)
+    p("Constats, mesures et recommandations pour réduire l'impact environnemental", size=12, color=MUTED)
     doc.add_paragraph()
     table(None, [
-        ["Projet audité", "AstroSort AI : classification galaxie / étoile par CNN (images SDSS)"],
+        ["Projet audité", "AstroSort AI : une IA qui dit si une image du ciel montre une galaxie ou une étoile"],
         ["Groupe auditeur", "RoadSense"],
         ["Version auditée", "ProjetNV2 (second envoi, avec tableur et schéma d'infrastructure)"],
         ["Date", "3 décembre 2026"],
@@ -301,54 +341,54 @@ def toc():
 def summary():
     o_l, o_s = ev_o.loc[L], ev_o.loc[S]
     h("Synthèse", 1)
-    p("AstroSort AI propose une API et un site de classification galaxie / étoile. Le projet est complet "
-      "et bien documenté : code, modèles, résultats CodeCarbon, site fonctionnel, tableur et schéma "
-      "d'infrastructure. Nous avons tout rejoué. Les mesures d'énergie d'AstroSort se reproduisent "
-      "presque à l'identique. En revanche, plusieurs choix de conception coûtent cher en énergie "
-      "sans gain de qualité.")
+    p("AstroSort AI vend un service qui dit, à partir d'une image du ciel, s'il s'agit d'une galaxie ou "
+      "d'une étoile. Le projet est complet et bien documenté. Nous avons refait leurs mesures : elles sont "
+      "fiables. En revanche, plusieurs choix consomment de l'énergie sans améliorer le service.")
+    callout(f"**En bref :** un modèle {num(PARAM_RATIO)} fois plus petit que celui mis en avant donne de "
+            "meilleurs résultats, et le serveur le plus gourmand du parc n'est pas nécessaire.")
     h("Constats principaux", 2)
     bullets([
-        f"**Le modèle mis en avant n'est pas le meilleur.** `{L}` (1,18 M paramètres, annoncé à "
-        f"{pct(theirs.loc[L, 'validation_accuracy'], 2)}) obtient {pct(o_l['indep_accuracy'])} sur un jeu de test "
-        f"indépendant que nous avons constitué. `{S}` (15 490 paramètres) obtient {pct(o_s['indep_accuracy'])}, "
-        f"pour une énergie d'entraînement {num(theirs.loc[L, 'energy_kwh'] / theirs.loc[S, 'energy_kwh'])} fois plus faible.",
-        f"**Les 99,13 % affichés sont une accuracy de validation, pas de test.** L'accuracy de test n'a jamais "
-        f"été calculée. Leur propre script d'évaluation donne {pct(o_s['test_accuracy_eval_script'])} pour "
-        f"`{S}`, à cause d'un redimensionnement différent de celui de l'entraînement.",
-        f"**Les erreurs se concentrent sur les étoiles brillantes.** Sur les objets de magnitude r < 17, "
-        f"`{L}` tombe à {pct(o_l['indep_acc_r_13.999_17'])} : les étoiles saturées, avec aigrettes, sont prises "
-        "pour des galaxies.",
-        f"**Une prédiction coûte surtout à cause du code du site, pas du modèle.** L'appel `model.predict()` "
-        f"sur une seule image prend {num(o_l['ms_per_prediction'])} ms. Par lots, la même prédiction coûte "
-        f"{num(o_l['kwh_per_prediction'] / ev_o_batch.loc[L, 'kwh_per_prediction'])} fois moins d'énergie avec "
-        f"`{L}`, et {num(o_s['kwh_per_prediction'] / ev_o_batch.loc[S, 'kwh_per_prediction'])} fois moins avec `{S}`.",
-        f"**L'infrastructure est surdimensionnée.** Le parc consomme environ **{num(INFRA_TOTAL)} kWh/an** "
-        f"({num(INFRA_TOTAL * PRICE_HT)} € HT, {num(INFRA_TOTAL * ADEME)} kgCO2e). Les serveurs en "
-        f"représentent {pct(infra_cat.loc['Serveurs locaux', 'part'], 0)}, alors que la charge moyenne est de "
-        "0,3 requête par seconde et que les modèles s'entraînent en quelques minutes sur un ordinateur portable.",
-        f"**Le site est léger, mais la V2 l'a alourdi.** EcoIndex {num(eco_v2['score'])}/100 ({eco_v2['grade']}), "
-        f"contre {num(eco_v1['score'])} ({eco_v1['grade']}) pour la V1. Le schéma d'infrastructure (198 Ko) est "
-        "téléchargé à chaque visite, même quand l'onglet Infrastructure n'est jamais ouvert.",
+        f"**Le modèle mis en avant n'est pas le meilleur.** Leur grand modèle annonce "
+        f"{pct(theirs.loc[L, 'validation_accuracy'], 1)} de réussite, mais obtient {pct(o_l['indep_accuracy'])} "
+        f"sur des images qu'il n'a jamais vues. Leur petit modèle, {num(PARAM_RATIO)} fois plus léger, fait mieux "
+        f"({pct(o_s['indep_accuracy'])}) et son entraînement consomme {num(TRAIN_RATIO)} fois moins d'énergie.",
+        f"**Le score affiché est trop optimiste.** Il est mesuré sur les images qui servent à régler le modèle "
+        f"pendant l'entraînement, pas sur des images nouvelles. Leur propre outil d'évaluation donne même "
+        f"{pct(o_s['test_accuracy_eval_script'])} pour le petit modèle, car il ne prépare pas les images comme "
+        "pendant l'entraînement.",
+        f"**Les étoiles très brillantes piègent le grand modèle.** Sur ces objets, son taux de réussite tombe à "
+        f"{pct(o_l['indep_acc_r_13.999_17'])} : une étoile brillante apparaît comme une tache étalée et "
+        "ressemble à une galaxie.",
+        f"**Une prédiction coûte surtout à cause du code du site, pas de l'IA.** Le site traite chaque image "
+        f"avec une fonction prévue pour de gros volumes, ce qui prend {num(o_l['ms_per_prediction'])} ms par "
+        f"image. En appelant le modèle directement, ou en traitant les images par paquets, on consomme "
+        f"{RATIO_RANGE} fois moins d'énergie.",
+        f"**Le matériel est surdimensionné.** Le parc consomme environ **{num(INFRA_TOTAL)} kWh par an** "
+        f"({num(INFRA_TOTAL * PRICE_HT)} € HT, {num(INFRA_TOTAL * ADEME)} kgCO2e). Les serveurs en représentent "
+        f"{pct(infra_cat.loc['Serveurs locaux', 'part'], 0)}, alors que le service reçoit en moyenne une requête "
+        "toutes les 3 secondes et que les modèles s'entraînent en quelques minutes sur un ordinateur portable.",
+        f"**Le site est léger, mais la V2 l'a alourdi.** Score EcoIndex {num(eco_v2['score'])}/100 "
+        f"({eco_v2['grade']}), contre {num(eco_v1['score'])} ({eco_v1['grade']}) pour la V1. Le schéma de "
+        "l'infrastructure (198 Ko) est téléchargé à chaque visite, même si personne ne l'ouvre.",
     ])
     h("Recommandations prioritaires", 2)
-    a = actions.set_index("action")
-    a1 = a.iloc[0]
+    a1 = actions.iloc[0]
     table(["#", "Recommandation", "Axe", "Gain attendu (mesuré ou calculé)"], [
-        ["1", f"Passer `{S}` en modèle de production et abandonner `{L}`", "IA",
-         f"Entraînement ÷ {num(theirs.loc[L, 'energy_kwh'] / theirs.loc[S, 'energy_kwh'])}, "
-         f"modèle 14 Mo → 250 Ko, accuracy indépendante {pct(o_s['indep_accuracy'])} vs {pct(o_l['indep_accuracy'])}"],
-        ["2", "Supprimer le serveur GPU (R760xa + L40S) : l'entraînement tient sur les postes ML", "Infra",
-         f"{num(a1['kwh_economises'])} kWh/an, {num(a1['eur_ht'])} € HT/an, {num(a1['kgco2e'])} kgCO2e/an, "
-         "plus l'empreinte de fabrication d'un serveur à 14 900 €"],
-        ["3", "Remplacer `model.predict()` par un appel direct et traiter les lots des clients API", "IA / site",
-         f"énergie par prédiction divisée par {RATIO_RANGE} (mesuré)"],
-        ["4", "Corriger le prétraitement : une seule fonction pour l'entraînement, l'évaluation et le site", "IA",
-         f"évaluation juste ({pct(o_s['test_accuracy'])} au lieu de {pct(o_s['test_accuracy_eval_script'])} pour `{S}`)"],
-        ["5", "Arrêter l'entraînement plus tôt (patience 10 au lieu de 25) et garder les images en mémoire", "IA",
+        ["1", "Mettre le petit modèle en production et retirer le grand", "IA",
+         f"Entraînement {num(TRAIN_RATIO)} fois moins coûteux, fichier de 14 Mo → 250 Ko, meilleur résultat sur "
+         f"des images nouvelles ({pct(o_s['indep_accuracy'])} contre {pct(o_l['indep_accuracy'])})"],
+        ["2", "Supprimer le serveur GPU : l'entraînement tient sur les postes existants", "Infra",
+         f"{num(a1['kwh_economises'])} kWh, {num(a1['eur_ht'])} € HT et {num(a1['kgco2e'])} kgCO2e par an, "
+         "sans compter la fabrication d'un serveur à 14 900 €"],
+        ["3", "Appeler le modèle directement et traiter les images par paquets", "IA / site",
+         f"Énergie par prédiction divisée par {RATIO_RANGE} (mesuré)"],
+        ["4", "Préparer les images de la même façon partout (entraînement, évaluation, site)", "IA",
+         f"Score annoncé = score réel ({pct(o_s['test_accuracy'])} au lieu de "
+         f"{pct(o_s['test_accuracy_eval_script'])} pour le petit modèle)"],
+        ["5", "Arrêter l'entraînement dès qu'il ne progresse plus", "IA",
          f"−{pct(1 - opt.loc['model_32_opt', 'energy_kwh'] / replay.loc[S, 'energy_kwh'], 0)} d'énergie "
-         f"d'entraînement pour `{S}` ; accuracy indépendante "
-         f"{pct(ev_opt.loc['model_32_opt', 'indep_accuracy']) if ev_opt is not None else '-'} (mesuré)"],
-        ["6", "Charger le schéma et les tableaux seulement à l'ouverture de leur onglet, compresser les réponses",
+         f"d'entraînement, {pct(ev_opt.loc['model_32_opt', 'indep_accuracy'])} sur des images nouvelles (mesuré)"],
+        ["6", "Ne charger le schéma et les tableaux du site que lorsqu'on ouvre leur onglet, compresser les fichiers",
          "Site", f"EcoIndex {num(eco_v2['score'])} → {num(eco_best['score'])} ({eco_best['grade']})"],
     ], [0.7, 7.2, 1.6, 7.1])
     page_break()
@@ -356,47 +396,56 @@ def summary():
 
 def method():
     h("1. Périmètre et méthode", 1)
-    h("Livrables reçus", 2)
-    table(["Envoi", "Contenu", "Remarque"], [
-        ["1. `nDpartie_2.zip`", "code, 4 modèles `.keras`, résultats et logs CodeCarbon, site V1, 10 images "
-         "d'exemple", "pas de tableur, de schéma ni de présentation"],
-        ["2. `samples.zip`", "les 10 mêmes images d'exemple", "identiques au premier envoi"],
-        ["3. `ProjetNV2.zip`", "ajout du dossier `infrastructure/` (tableur 3 onglets, schéma PNG/SVG), "
-         "`presentation_startup.md`, site V2 (5 onglets)", "**version auditée**"],
-    ], [3.6, 8.5, 4.5])
-    p("Le jeu de données n'est pas livré, seulement le script qui le télécharge. Nous l'avons retéléchargé "
-      "avec leur script `download_dataset.py`, sans modification, sauf le nombre de connexions "
-      "simultanées vers SkyServer (20 au lieu de 100). Nous avons obtenu 5 000 étoiles et 5 000 galaxies, "
-      "soit 17,6 Mo.")
-    h("Environnement de mesure", 2)
-    table(["", "AstroSort (leurs mesures)", "Audit (nos mesures)"], [
-        ["Machine", "PC fixe, Intel Core i5-13400F, RTX 5070", "PC portable, AMD Ryzen AI 7 350 (8 cœurs), 32 Go, RTX 5060 Laptop"],
-        ["Logiciel", "Python 3.11, CodeCarbon 3.3.3", "Python 3.13, TensorFlow 2.22, Keras 3.15, CodeCarbon 3.3.3"],
-        ["Calcul", "CPU (GPU utilisé à 2-4 %)", "CPU (TensorFlow n'utilise pas le GPU sous Windows)"],
-        ["Mix électrique", "France (CodeCarbon)", f"France (CodeCarbon : {num(CC_FACTOR * 1000)} gCO2e/kWh)"],
-    ], [3, 6.3, 7.3])
+    h("Vocabulaire", 2)
+    bullets([
+        "**Taux de réussite** (en anglais : accuracy) : part des images correctement classées.",
+        "**Validation et test** : les images de validation servent à régler le modèle pendant l'entraînement ; "
+        "les images de test ne sont jamais utilisées avant l'évaluation finale. Seul le test mesure la vraie "
+        "qualité du modèle.",
+        "**Test indépendant** : 1 500 images que nous avons téléchargées dans d'autres zones du ciel (voir plus bas).",
+        "**kWh et gCO2e** : énergie consommée, et émissions de gaz à effet de serre exprimées en équivalent CO2.",
+        "**CodeCarbon** : outil qui estime l'énergie consommée par un programme. **EcoIndex** : note de 0 à 100 "
+        "de l'impact environnemental d'une page web.",
+    ])
+    h("Ce que nous avons reçu", 2)
+    p("AstroSort nous a envoyé trois archives. La dernière, « ProjetNV2 », est celle que nous avons auditée. "
+      "Elle contient le code, les 4 modèles entraînés, leurs mesures CodeCarbon, le site web V2, un tableur "
+      "d'inventaire du matériel et un schéma de l'infrastructure. Les images d'entraînement ne sont pas "
+      "fournies, seulement l'outil qui les télécharge depuis la base publique SDSS (Sloan Digital Sky Survey). "
+      "Nous l'avons utilisé sans le modifier pour récupérer les mêmes 10 000 images (5 000 étoiles, "
+      "5 000 galaxies).")
+    h("Les 4 modèles d'AstroSort", 2)
+    p("Ce sont des réseaux de neurones convolutifs (CNN), le type de modèle habituel pour reconnaître des "
+      "images. Chaque modèle commence par réduire l'image à une certaine taille. Plus il a de paramètres, plus "
+      "il est coûteux à entraîner et à utiliser.")
+    table(["Nom dans ce rapport", "Nom chez AstroSort", "Taille d'image", "Paramètres", "Fichier"], [
+        [NAME[m], m, f"{int(theirs.loc[m, 'resolution'])} × {int(theirs.loc[m, 'resolution'])} px",
+         num(theirs.loc[m, "parameters"]),
+         f"{num(theirs.loc[m, 'model_size_bytes'] / 1e6, 1)} Mo" if theirs.loc[m, "model_size_bytes"] > 1e6
+         else f"{num(theirs.loc[m, 'model_size_bytes'] / 1e3)} Ko"]
+        for m in ORDER], [4.2, 3.8, 2.8, 2.8, 3], align="llrrr")
+    h("Nos mesures", 2)
+    p("Nous avons mesuré l'énergie avec CodeCarbon, comme AstroSort, sur un ordinateur portable "
+      "(AMD Ryzen AI 7, 32 Go de mémoire). AstroSort a utilisé un PC fixe (Intel Core i5, carte graphique "
+      "RTX 5070). Dans les deux cas, les calculs ont tourné sur le processeur : la carte graphique n'était "
+      f"presque pas utilisée. CodeCarbon compte {num(CC_FACTOR * 1000)} gCO2e par kWh, la valeur moyenne de "
+      "l'électricité française.")
     h("Jeu de test indépendant", 2)
-    p("Le découpage train/validation/test dépend de la liste exacte des images téléchargées. Or le "
-      "téléchargement n'est pas déterministe : 2 de leurs 10 images d'exemple (`star_2`, `star_5`) ne font pas "
-      "partie de nos 5 000 étoiles. Notre jeu de test contient donc des images qui ont servi à entraîner "
-      "leurs modèles, et l'accuracy de leurs modèles sur ce test est surestimée.")
-    p("Pour évaluer leurs modèles proprement, nous avons construit un **jeu de test indépendant** de "
-      "750 galaxies et 750 étoiles. Il reprend la même requête SQL et les mêmes filtres "
-      "(`PhotoPrimary`, `clean = 1`, 14 ≤ r ≤ 20), mais avec les objets de **fin** de catalogue "
-      "(`ORDER BY objID DESC`). Ces objets ne peuvent pas être dans leur jeu d'entraînement, qui est pris en "
-      "début de catalogue, et ils viennent d'autres zones du ciel. Les images sont récupérées avec leur "
-      "fonction `download_image`.")
+    p("Pour juger un modèle, il faut le tester sur des images qu'il n'a jamais vues. Nous ne pouvions pas être "
+      "sûrs que nos images de test étaient bien les leurs : leur outil ne télécharge pas toujours exactement "
+      "les mêmes images (2 de leurs 10 images d'exemple ne figurent pas dans notre téléchargement).")
+    p("Nous avons donc téléchargé **1 500 nouvelles images** (750 galaxies, 750 étoiles) avec les mêmes "
+      "critères de sélection, mais prises à l'autre bout du catalogue SDSS, donc dans d'autres zones du ciel. "
+      "Aucun de leurs modèles n'a pu les voir pendant l'entraînement.")
     h("Limites des mesures", 2)
     bullets([
-        "Sans compteur matériel (pas de RAPL sous Windows), CodeCarbon **estime** la puissance du CPU à partir "
-        "de sa charge. Il compte aussi la RAM à puissance fixe (20 W) et le GPU au repos (environ 20 W chez nous), "
-        "même quand TensorFlow ne l'utilise pas.",
-        "Une prédiction est mesurée sur un portable. Sur les serveurs Xeon prévus par AstroSort, l'énergie "
-        "par prédiction serait différente, mais l'ordre de grandeur et les écarts entre méthodes restent valables.",
-        f"Le rejeu de `{L}` (environ 2 h) a été arrêté : les 3 autres modèles reproduisant déjà leurs mesures, "
-        "nous reprenons leur valeur CodeCarbon pour celui-ci (section 3.3).",
-        "Chaque entraînement n'a été fait qu'une fois (graine 67). La meilleure époque varie d'une exécution "
-        "à l'autre : les gains inférieurs à environ 10 % ne sont pas significatifs.",
+        "CodeCarbon **estime** la consommation à partir de l'activité du processeur : ce n'est pas un compteur "
+        "électrique. Il compte aussi la mémoire et la carte graphique, même au repos.",
+        "Les prédictions sont mesurées sur notre portable, pas sur les serveurs prévus par AstroSort. Les "
+        "valeurs exactes changeraient, mais pas les ordres de grandeur ni les écarts entre méthodes.",
+        "Nous n'avons pas refait l'entraînement du grand modèle (environ 2 h). Nos trois autres entraînements "
+        "retrouvent leurs mesures, nous reprenons donc leur valeur pour celui-ci (section 3.3).",
+        "Chaque entraînement n'a été fait qu'une fois : un écart de moins de 10 % n'est pas significatif.",
     ])
 
 
@@ -406,297 +455,299 @@ def identity():
     p("Nous avons vérifié que le service annoncé (site, présentation, tableur) correspond à ce que le "
       "modèle et l'infrastructure font réellement.")
     table(["Constat", "Gravité", "Détail et preuve"], [
-        ["Le modèle ne sait classer que des vignettes SDSS", "Majeur",
-         "Il est entraîné sur des vignettes 128×128 px à 0,396″/px, centrées sur l'objet, en couleurs gri. Les "
-         "observatoires et astronomes amateurs ciblés utilisent d'autres instruments. Aucune entrée hors domaine "
-         "n'est rejetée : une image de bruit aléatoire de 3000×3000 px est classée **« Étoile » à 94,5 %**."],
-        ["Les étiquettes viennent du catalogue SDSS lui-même", "Majeur",
-         "La classe apprise est le champ `type` de `PhotoPrimary`, c'est-à-dire la classification photométrique "
-         "déjà publiée gratuitement par SDSS pour chaque objet. Sur des données SDSS, le service n'apporte rien "
-         "de nouveau. Sur d'autres relevés, sa valeur n'est pas démontrée."],
-        ["Le chiffre phare est une accuracy de validation", "Majeur",
-         f"« 99,13 % » (affiché comme « précision ») est l'accuracy de validation, qui sert aussi à choisir "
-         f"l'époque. La colonne `test_accuracy` de `comparison_results.csv` est vide et "
-         f"`evaluation_results.csv` n'existe pas. Sur notre test indépendant : {pct(o_l['indep_accuracy'])}."],
-        ["Le modèle de production n'est pas le plus adapté", "Majeur",
-         f"`{L}` (14 Mo) est le modèle par défaut du site et justifie un serveur GPU. `{S}` (250 Ko) fait mieux "
-         "sur des zones du ciel nouvelles (section 3.2)."],
-        ["Latence annoncée", "Mineur",
+        ["Le service ne marche que sur des images SDSS", "Majeur",
+         "Le modèle a appris sur de petites images de la base SDSS, centrées sur l'objet. Les observatoires et "
+         "astronomes amateurs visés utilisent d'autres instruments, qui donnent d'autres images. Le site accepte "
+         "pourtant n'importe quelle image : une image de bruit aléatoire est classée **« Étoile » à 94,5 %**."],
+        ["Le service n'apporte rien de nouveau sur SDSS", "Majeur",
+         "Les réponses que le modèle apprend à reproduire sont les classifications déjà publiées gratuitement par "
+         "SDSS pour chaque objet. Sur des images SDSS, le service refait ce qui existe ; sur d'autres images, son "
+         "intérêt n'est pas démontré."],
+        ["Le chiffre phare est trop optimiste", "Majeur",
+         "« 99,13 % » est le score de validation, pas de test. Aucun test sur des images nouvelles n'a été fait. "
+         f"Sur notre test indépendant, le même modèle obtient {pct(o_l['indep_accuracy'])}."],
+        ["Le modèle par défaut n'est pas le plus adapté", "Majeur",
+         "Le grand modèle (14 Mo) est utilisé par défaut sur le site et sert à justifier un serveur GPU. Le "
+         "petit modèle (250 Ko) fait mieux sur des images nouvelles (section 3)."],
+        ["Rapidité annoncée", "Mineur",
          f"Le site promet un résultat « en quelques millisecondes ». Nous mesurons {num(o_l['ms_per_prediction'])} ms "
          "par prédiction, et le site lui-même affiche 60 à 240 ms."],
-        ["L'infrastructure ne correspond pas à la charge", "Majeur",
-         "10 M prédictions/an représentent 0,3 requête/s en moyenne. Le parc prévoit pourtant 2 serveurs "
-         "d'inférence et un serveur GPU (L40S 48 Go) allumés 24 h/24, ce dernier pour 6 h d'entraînement par "
-         "semaine. Leurs modèles ont en fait été entraînés sur un PC fixe (i5-13400F + RTX 5070) qui ne figure "
-         "pas dans l'inventaire."],
-        ["Reproductibilité incomplète", "Moyen",
-         "Le dataset n'est pas livré, ni le fichier `splits.csv`. Le téléchargement dépend des échecs réseau : "
-         "2 de leurs images d'exemple n'apparaissent pas dans notre retéléchargement, pourtant sans échec. Les "
-         "découpages ne peuvent donc pas être reproduits à l'identique."],
+        ["L'infrastructure ne correspond pas au besoin", "Majeur",
+         "10 millions de prédictions par an, c'est en moyenne une requête toutes les 3 secondes. Le parc prévoit "
+         "pourtant 2 serveurs de prédiction et un serveur GPU allumés jour et nuit, ce dernier pour 6 h "
+         "d'entraînement par semaine. Et les modèles ont en réalité été entraînés sur un PC qui n'est pas dans "
+         "l'inventaire."],
+        ["Résultats difficiles à reproduire", "Moyen",
+         "Les images et leur répartition entre entraînement et test ne sont pas fournies, et l'outil de "
+         "téléchargement ne renvoie pas toujours les mêmes images."],
         ["Effectif et écrans", "Mineur",
-         "10 employés pour 14 écrans. Leur schéma n'en justifie que 13 : 7 postes avec un écran, 3 stations ML "
-         "avec deux écrans."],
-        ["Lanceur intrusif", "Mineur",
-         "`lancer_site.bat` arrête de force tout processus qui écoute sur le port 8000, y compris un autre service "
-         "sans rapport. Il faut aussi extraire `samples.zip` à la main pour que la galerie du site fonctionne."],
+         "10 employés pour 14 écrans. Leur schéma n'en justifie que 13 : 7 postes avec un écran, 3 stations de "
+         "calcul avec deux écrans."],
+        ["Lancement du site", "Mineur",
+         "Le script de lancement ferme de force tout autre programme qui utilise le même port réseau (8000). "
+         "Il faut aussi décompresser les images d'exemple à la main pour que la galerie s'affiche."],
     ], [4.2, 1.5, 10.9])
 
 
 def model_section():
+    o_s, o_l = ev_o.loc[S], ev_o.loc[L]
     h("3. Modèle d'IA", 1)
-    # 3.1 accuracy
-    h("3.1 Accuracy sur le jeu de test", 2)
+    # 3.1
+    h("3.1 Taux de réussite des modèles", 2)
     rows = []
     for m in ORDER:
         o = ev_o.loc[m]
-        rows.append([f"`{m}`", num(theirs.loc[m, "parameters"]), pct(theirs.loc[m, "validation_accuracy"], 2),
-                     pct(o["test_accuracy_eval_script"]), pct(o["test_accuracy"]), f"**{pct(o['indep_accuracy'])}**"])
-    table(["Modèle livré", "Paramètres", "Validation (annoncée)", "Test : leur script",
-           "Test : prétraitement d'entraînement", "Test indépendant"], rows,
-          [3.3, 2, 2.6, 2.6, 3.2, 2.9], align="lrrrrr")
-    figure(FIG / "report_accuracy.png", 15.5, "Figure 1. Accuracy des 4 modèles livrés selon le jeu d'évaluation.")
-    o_s, o_l = ev_o.loc[S], ev_o.loc[L]
+        rows.append([NAME[m], pct(theirs.loc[m, "validation_accuracy"], 2), pct(o["test_accuracy_eval_script"]),
+                     pct(o["test_accuracy"]), f"**{pct(o['indep_accuracy'])}**"])
+    table(["Modèle", "Annoncé (validation)", "Test avec leur outil d'évaluation",
+           "Test, images préparées comme à l'entraînement", "Test indépendant"], rows,
+          [3.6, 2.8, 3.4, 4, 2.8], align="lrrrr")
+    figure(FIG / "report_accuracy.png", 15.5, "Figure 1. Taux de réussite des 4 modèles selon les images utilisées.")
     bullets([
-        f"**Leur script d'évaluation fausse le résultat.** `evaluate_models.py` redimensionne sans antialiasing "
-        f"(`tf.image.resize`), alors que `train_models.py` utilise `antialias=True`. Pour `{S}`, qui réduit les "
-        f"images de 128 à 32 px, l'accuracy passe ainsi de {pct(o_s['test_accuracy'])} à "
-        f"{pct(o_s['test_accuracy_eval_script'])}. Le site utilise une troisième méthode (PIL Lanczos).",
-        "La colonne « test, prétraitement d'entraînement » est surestimée pour leurs modèles : notre découpage "
-        "n'est pas le leur (section 1). Les modèles que nous avons réentraînés n'ont pas ce biais (section 3.3).",
-        f"**Sur le test indépendant, le classement s'inverse.** `{S}` ({pct(o_s['indep_accuracy'])}) passe devant "
-        f"`{L}` ({pct(o_l['indep_accuracy'])}), avec 76 fois moins de paramètres. `model_128` reste nettement "
-        "en dessous : 2 convolutions seulement sur des images de 128 px.",
+        "**Leur outil d'évaluation pénalise le petit modèle.** Avant d'entrer dans le modèle, chaque image est "
+        "réduite (de 128 à 32 pixels pour le petit modèle). L'entraînement fait cette réduction en lissant "
+        "l'image, l'outil d'évaluation sans lissage. Le petit modèle reçoit alors des images différentes de celles "
+        f"qu'il a apprises, et tombe de {pct(o_s['test_accuracy'])} à {pct(o_s['test_accuracy_eval_script'])}. "
+        "Le site, lui, utilise encore une troisième méthode.",
+        "La colonne « Test » est un peu optimiste pour leurs modèles : certaines de nos images de test ont pu "
+        "servir à leur entraînement (section 1). C'est pour cela que nous avons construit le test indépendant.",
+        f"**Sur des images nouvelles, le classement s'inverse.** Le petit modèle ({pct(o_s['indep_accuracy'])}) "
+        f"passe devant le grand ({pct(o_l['indep_accuracy'])}), avec {num(PARAM_RATIO)} fois moins de paramètres. "
+        "Le modèle 128 px reste loin derrière : il est trop simple pour des images de cette taille.",
     ])
-    # 3.2 confusion
-    h("3.2 Matrices de confusion et analyse des erreurs", 2)
+    # 3.2
+    h("3.2 Analyse des erreurs", 2)
+    p("Une matrice de confusion compte, pour chaque vraie catégorie, combien d'images ont été classées galaxie "
+      "ou étoile. Les cases foncées sur la diagonale sont les bonnes réponses.")
     figure(FIG / "report_confusion_independent.png", 16.5,
-           "Figure 2. Matrices de confusion sur le jeu de test indépendant (lignes : classe réelle).")
-    p(f"`{L}` confond surtout des **étoiles prises pour des galaxies** ({int(o_l['indep_star_as_galaxy'])} cas, "
-      f"contre {int(o_l['indep_galaxy_as_star'])} dans l'autre sens). `{S}` fait l'erreur inverse "
-      f"({int(o_s['indep_galaxy_as_star'])} galaxies prises pour des étoiles, {int(o_s['indep_star_as_galaxy'])} "
-      "étoiles prises pour des galaxies) : il manque probablement des galaxies compactes, que 32 px ne "
-      "suffisent pas à distinguer d'un point.")
-    figure(FIG / "report_magnitude.png", 12.5, "Figure 3. Accuracy selon la magnitude r (plus r est petit, plus l'objet est brillant).")
-    p(f"Les erreurs de `{L}` se concentrent sur les **objets brillants** (r < 17), où son accuracy tombe à "
-      f"{pct(o_l['indep_acc_r_13.999_17'])}. Une étoile brillante sature le capteur : elle apparaît étalée, avec "
-      "un halo et des aigrettes de diffraction, donc ressemble à un objet étendu (figure 4). Ces objets sont "
-      "minoritaires dans un tirage limité à 14 ≤ r ≤ 20, et rien dans leur pipeline n'équilibre les "
-      "magnitudes. Le grand modèle, excellent sur les zones du ciel qu'il connaît, généralise moins bien sur "
-      f"des zones nouvelles. `{S}`, plus simple, reste stable sur toutes les magnitudes.")
-    figure(FIG / "report_errors.png", 14, f"Figure 4. Erreurs de {L} sur les objets les plus brillants du test indépendant.")
-    p("Pistes : évaluer par tranche de magnitude, équilibrer les magnitudes à l'entraînement, et vérifier les "
-      "étiquettes douteuses. La classification photométrique de SDSS est elle-même imparfaite près des "
-      "limites de magnitude.")
-    # 3.3 replay training
-    h("3.3 Rejeu de l'entraînement sous CodeCarbon", 2)
-    p("Nous avons relancé `train_models.py` sans changer une ligne : mêmes hyperparamètres, graine 67, "
-      "découpage 70/15/15, tracker CodeCarbon autour de `model.fit()`. Seul le dossier de sortie change.")
+           "Figure 2. Matrices de confusion sur le test indépendant (lignes : vraie catégorie).")
+    p(f"Le grand modèle se trompe surtout en prenant des **étoiles pour des galaxies** "
+      f"({int(o_l['indep_star_as_galaxy'])} cas, contre {int(o_l['indep_galaxy_as_star'])} dans l'autre sens). "
+      f"Le petit modèle fait l'erreur inverse ({int(o_s['indep_galaxy_as_star'])} galaxies prises pour des "
+      f"étoiles, {int(o_s['indep_star_as_galaxy'])} étoiles prises pour des galaxies) : à 32 pixels, une galaxie "
+      "très compacte ressemble à un simple point.")
+    figure(FIG / "report_magnitude.png", 12.5,
+           "Figure 3. Taux de réussite selon la luminosité de l'objet (magnitude : plus elle est petite, plus "
+           "l'objet est brillant).")
+    p(f"Les erreurs du grand modèle se concentrent sur les **objets très brillants**, où son taux de réussite "
+      f"tombe à {pct(o_l['indep_acc_r_13.999_17'])}. Une étoile très brillante sature le capteur : elle apparaît "
+      "étalée, avec un halo et des rayons lumineux, et ressemble donc à une galaxie (figure 4). Ces objets sont "
+      "rares dans les images d'entraînement. Le grand modèle, excellent sur les zones du ciel qu'il connaît, "
+      "s'adapte moins bien à des zones nouvelles. Le petit modèle, plus simple, reste stable quelle que soit la "
+      "luminosité.")
+    figure(FIG / "report_errors.png", 14, "Figure 4. Erreurs du grand modèle sur les objets les plus brillants.")
+    p("Pistes : vérifier les résultats par niveau de luminosité, mettre assez d'objets brillants dans les "
+      "images d'entraînement, et contrôler les classifications douteuses de SDSS, qui ne sont pas parfaites "
+      "non plus.")
+    # 3.3
+    h("3.3 Énergie de l'entraînement", 2)
+    p("Nous avons relancé leur programme d'entraînement sans rien modifier (mêmes réglages, même découpage "
+      "des images), en mesurant l'énergie avec CodeCarbon.")
     rows = []
     for m in ORDER:
         t = theirs.loc[m]
         if m not in replay.index:
-            rows.append([f"`{m}`", f"{num(t['training_time_seconds'])} s", num(t["energy_kwh"], 4),
-                         "non rejoué", "-", "-", "-"])
+            rows.append([NAME[m], dur(t["training_time_seconds"]), num(t["energy_kwh"] * 1000, 1),
+                         "non refait", "-", "-", "-"])
             continue
         r = replay.loc[m]
-        rows.append([f"`{m}`", f"{num(t['training_time_seconds'])} s", num(t["energy_kwh"], 4),
-                     f"{num(r['training_time_seconds'])} s ({int(r['epochs'])} ép.)", num(r["energy_kwh"], 4),
-                     sci(r["emissions_kg_co2"]), pct(r["validation_accuracy"], 2)])
+        rows.append([NAME[m], dur(t["training_time_seconds"]), num(t["energy_kwh"] * 1000, 1),
+                     dur(r["training_time_seconds"]), num(r["energy_kwh"] * 1000, 1),
+                     num(r["emissions_kg_co2"] * 1000, 2), pct(r["validation_accuracy"], 1)])
+    table(["Modèle", "Durée AstroSort", "Énergie AstroSort (Wh)", "Durée audit", "Énergie audit (Wh)",
+           "Émissions audit (gCO2e)", "Réussite (validation)"], rows,
+          [3.0, 2.0, 2.4, 2.0, 2.3, 2.4, 2.5], align="lrrrrrr")
     done = [m for m in ORDER if m in replay.index]
-    tot = replay.loc[done, "energy_kwh"].sum()
-    rows.append([f"**Total des {len(done)} modèles rejoués**", f"{num(theirs.loc[done, 'training_time_seconds'].sum())} s",
-                 num(theirs.loc[done, "energy_kwh"].sum(), 4), f"{num(replay.loc[done, 'training_time_seconds'].sum())} s",
-                 num(tot, 4), sci(replay.loc[done, "emissions_kg_co2"].sum()), ""])
-    table(["Modèle", "Durée AstroSort", "kWh AstroSort", "Durée audit", "kWh audit", "kgCO2e audit",
-           "Validation audit"], rows, [3.6, 2.1, 2.1, 2.6, 1.9, 2.3, 2], bold_last=True, align="lrrrrrr")
-    dev = (replay.loc[done, "energy_kwh"] / theirs.loc[done, "energy_kwh"] - 1)
+    dev = replay.loc[done, "energy_kwh"] / theirs.loc[done, "energy_kwh"] - 1
     if L not in replay.index:
-        p(f"Le rejeu de `{L}` (2 h 08 chez AstroSort) a été arrêté en cours de route. Les trois autres "
-          f"modèles reproduisent leurs mesures entre {pct(dev.min(), 0)} et {pct(dev.max(), 0)}, sur une autre "
-          f"machine. Pour `{L}`, nous reprenons donc leur valeur CodeCarbon ({num(theirs.loc[L, 'energy_kwh'], 3)} kWh, "
-          f"{num(theirs.loc[L, 'emissions_g_co2'], 1)} gCO2e). L'évaluation de ce modèle (sections 3.1 et 3.2) "
-          "porte sur leur fichier `.keras` livré.")
+        p(f"Nous avons arrêté l'entraînement du grand modèle en cours ({dur(theirs.loc[L, 'training_time_seconds'])} "
+          f"chez AstroSort). Nos trois autres mesures retrouvent les leurs, à {pct(dev.min(), 0)} / "
+          f"+{pct(dev.max(), 0)} près, sur une machine différente : nous reprenons donc leur valeur pour le grand "
+          f"modèle ({num(theirs.loc[L, 'energy_kwh'] * 1000, 1)} Wh, {num(theirs.loc[L, 'emissions_g_co2'], 1)} gCO2e). "
+          "Les sections 3.1 et 3.2 évaluent le fichier qu'ils nous ont livré.")
     if ev_r is not None:
-        p("Accuracy des modèles réentraînés (leur test et notre test indépendant ne recoupent pas leur "
-          "entraînement) : " + " ; ".join(
-              f"`{m}` {pct(ev_r.loc[m, 'test_accuracy'])} en test, {pct(ev_r.loc[m, 'indep_accuracy'])} en test "
-              "indépendant" for m in ORDER if m in ev_r.index) + ".")
-    p(f"D'après leurs mesures, `{L}` représente à lui seul "
-      f"{pct(theirs.loc[L, 'energy_kwh'] / theirs['energy_kwh'].sum(), 0)} de l'énergie des 4 entraînements, "
-      f"pour {num((theirs.loc[L, 'validation_accuracy'] - theirs.loc[S, 'validation_accuracy']) * 100, 1)} point "
-      f"de validation de plus que `{S}`. Environ un quart de l'énergie mesurée vient du GPU au repos, que "
-      "TensorFlow n'utilise pas sous Windows (même chose chez AstroSort : 2-4 % d'utilisation).")
-    weekly = replay.loc[L, "energy_kwh"] * 52 if L in replay.index else theirs.loc[L, "energy_kwh"] * 52
-    p(f"Leur tableur prévoit un **réentraînement hebdomadaire**. Avec `{L}`, cela fait {num(weekly, 1)} kWh/an "
-      f"sur un PC de bureau. Avec `{S}`, {num(replay.loc[S, 'energy_kwh'] * 52, 2)} kWh/an. Les données SDSS "
-      "d'une release ne changent pas : il suffit de réentraîner quand de nouvelles données arrivent.")
-    # 3.4 predictions
+        p("Les modèles que nous avons réentraînés obtiennent les mêmes résultats que les leurs sur le test "
+          "indépendant : " + " ; ".join(f"{NAME[m].lower()} {pct(ev_r.loc[m, 'indep_accuracy'])}"
+                                         for m in ORDER if m in ev_r.index) + ".")
+    p(f"D'après leurs mesures, le grand modèle représente à lui seul "
+      f"{pct(theirs.loc[L, 'energy_kwh'] / theirs['energy_kwh'].sum(), 0)} de l'énergie des 4 entraînements, pour "
+      f"{num((theirs.loc[L, 'validation_accuracy'] - theirs.loc[S, 'validation_accuracy']) * 100, 1)} point de "
+      "réussite en plus en validation, et moins bien sur des images nouvelles. Environ un quart de l'énergie "
+      "mesurée vient de la carte graphique, allumée mais inutilisée.")
+    weekly = theirs.loc[L, "energy_kwh"] * 52
+    p(f"Leur tableur prévoit de **réentraîner chaque semaine**. Avec le grand modèle, cela fait {num(weekly, 1)} kWh "
+      f"par an ; avec le petit, {num(replay.loc[S, 'energy_kwh'] * 52, 2)} kWh. Or les images SDSS ne changent "
+      "pas d'une semaine à l'autre : il suffit de réentraîner quand de nouvelles données arrivent.")
+    # 3.4
     h("3.4 Énergie et émissions des prédictions", 2)
-    p("Nous mesurons sous CodeCarbon au moins 90 s de prédictions sur les 1 500 images de test, de trois façons :")
+    p("Nous avons fait tourner des prédictions pendant au moins 90 secondes en mesurant l'énergie, de trois "
+      "façons :")
     bullets([
-        "**comme le site** : ouverture PIL, redimensionnement Lanczos, `model.predict()` sur 1 image ;",
-        "**appel direct** : même chemin, mais le modèle est appelé via une `tf.function` ;",
-        "**par lots de 64** : le cas d'un client API qui envoie beaucoup d'images (observatoire).",
+        "**comme le site aujourd'hui** : une image à la fois, avec la fonction de prédiction générique de la "
+        "bibliothèque d'IA, prévue pour de gros volumes ;",
+        "**appel direct** : une image à la fois, mais en appelant le modèle directement, sans cette surcouche ;",
+        "**par paquets de 64 images** : le cas d'un client qui envoie beaucoup d'images d'un coup, comme un "
+        "observatoire.",
     ])
     rows = []
     for m in [L, S]:
-        modes = [("site", ev_o.loc[m])]
+        modes = [("comme le site", ev_o.loc[m])]
         if direct is not None and m in direct.index:
             modes.append(("appel direct", direct.loc[m]))
-        modes.append(("lots de 64", ev_o_batch.loc[m]))
+        modes.append(("par paquets", ev_o_batch.loc[m]))
         for mode, r in modes:
-            rows.append([f"`{m}`", mode, num(r["ms_per_prediction"], 2), sci(r["kwh_per_prediction"]),
-                         sci(r["kg_per_prediction"]), num(r["kwh_10M"], 3),
+            rows.append([NAME[m], mode, num(r["ms_per_prediction"], 2), sci(r["kwh_per_prediction"]),
+                         sci(r["kg_per_prediction"]), num(r["kwh_10M"], 2),
                          num(r["kg_10M"], 3) if r["kg_10M"] >= 0.01 else sci(r["kg_10M"])])
-    table(["Modèle", "Mode", "ms / préd.", "kWh / préd.", "kgCO2e / préd.", "kWh pour 10 M", "kgCO2e pour 10 M"],
-          rows, [3, 2.3, 1.7, 2.6, 2.6, 2.1, 2.3], align="llrrrrr")
+    table(["Modèle", "Méthode", "Temps par image (ms)", "kWh par prédiction", "kgCO2e par prédiction",
+           "kWh pour 10 M", "kgCO2e pour 10 M"],
+          rows, [2.6, 2.4, 1.9, 2.6, 2.6, 2.1, 2.4], align="llrrrrr")
     s_l = ev_o.loc[L]
-    p(f"**Extrapolation à 10 M clients.** Avec le site tel quel et le modèle par défaut, les prédictions "
+    p(f"**Pour 10 millions de clients par an.** Avec le site actuel et le grand modèle, les prédictions "
       f"consomment {num(s_l['kwh_10M'], 1)} kWh et émettent {num(s_l['kg_10M'], 2)} kgCO2e par an. L'option "
-      f"« Comparer les 4 modèles » multiplie ce coût par 4 à chaque requête. Dans le mode « site », le temps "
-      f"varie peu d'un modèle à l'autre ({num(ev_o['ms_per_prediction'].min())} à "
-      f"{num(ev_o['ms_per_prediction'].max())} ms) alors que leur taille varie d'un facteur 76 : c'est la "
-      "surcharge de `model.predict()` (création d'un pipeline de données à chaque appel) qui domine, pas le "
-      "calcul du réseau."
+      "« Comparer les 4 modèles » multiplie ce coût par 4.")
+    p(f"Avec la méthode du site, le temps par image est presque le même pour tous les modèles "
+      f"({num(ev_o['ms_per_prediction'].min())} à {num(ev_o['ms_per_prediction'].max())} ms), alors que leur "
+      f"taille varie d'un facteur {num(PARAM_RATIO)} : c'est la surcouche de la fonction de prédiction qui coûte, "
+      "pas le modèle."
       + ("" if direct is None else
-         f" Le simple appel direct, sans rien changer d'autre, divise l'énergie par prédiction par "
-         f"{num(ev_o.loc[L, 'kwh_per_prediction'] / direct.loc[L, 'kwh_per_prediction'])} pour `{L}` et par "
-         f"{num(ev_o.loc[S, 'kwh_per_prediction'] / direct.loc[S, 'kwh_per_prediction'])} pour `{S}` ; "
-         f"le traitement par lots, par {num(ev_o.loc[L, 'kwh_per_prediction'] / ev_o_batch.loc[L, 'kwh_per_prediction'])} "
+         f" L'appel direct divise l'énergie par {num(ev_o.loc[L, 'kwh_per_prediction'] / direct.loc[L, 'kwh_per_prediction'])} "
+         f"pour le grand modèle et par {num(ev_o.loc[S, 'kwh_per_prediction'] / direct.loc[S, 'kwh_per_prediction'])} "
+         f"pour le petit ; les paquets, par {num(ev_o.loc[L, 'kwh_per_prediction'] / ev_o_batch.loc[L, 'kwh_per_prediction'])} "
          f"et {num(ev_o.loc[S, 'kwh_per_prediction'] / ev_o_batch.loc[S, 'kwh_per_prediction'])}."))
-    p(f"**Ordre de grandeur.** Même non optimisées, les prédictions pèsent peu face au fonctionnement "
-      f"permanent des deux serveurs d'inférence : environ {num(infra.loc[infra['equipement'].str.startswith('Dell PowerEdge R660xs'), 'kwh_an'].item())} kWh/an "
-      "à vide (section 5). Le levier principal est donc le dimensionnement des serveurs, plus que le modèle.")
-    p(f"Bilan modèle pour un an (CodeCarbon, {num(CC_FACTOR * 1000)} gCO2e/kWh) : un entraînement de `{L}` "
-      f"({num(replay.loc[L, 'energy_kwh'] if L in replay.index else theirs.loc[L, 'energy_kwh'], 3)} kWh"
-      f"{'' if L in replay.index else ', valeur AstroSort'}) "
-      f"plus 10 M prédictions ({num(s_l['kwh_10M'], 1)} kWh), soit "
-      f"{num((replay.loc[L, 'energy_kwh'] if L in replay.index else theirs.loc[L, 'energy_kwh']) + s_l['kwh_10M'], 1)} kWh. "
-      f"Avec `{S}` en appel direct, on descend à "
-      f"{num(replay.loc[S, 'energy_kwh'] + (direct.loc[S, 'kwh_10M'] if direct is not None else ev_o_batch.loc[S, 'kwh_10M']), 2)} kWh.")
-    # 3.5 improvements
-    h("3.5 Améliorations proposées et mesurées", 2)
-    p("Nous avons entraîné deux variantes de `model_32` sur le même découpage, la même graine et la même "
-      "augmentation (`04_train_optimized.py`) :")
-    rows = [[f"`{S}` (leur code, rejeu)", int(replay.loc[S, "epochs"]), f"{num(replay.loc[S, 'training_time_seconds'])} s",
-             num(replay.loc[S, "energy_kwh"] * 1000, 2), pct(replay.loc[S, "validation_accuracy"], 2),
+    inf_kwh = infra.loc[infra["equipement"].str.startswith("Dell PowerEdge R660xs"), "kwh_an"].item()
+    p(f"**Ordre de grandeur.** Même sans optimisation, les prédictions pèsent peu à côté des deux serveurs de "
+      f"prédiction allumés en permanence : environ {num(inf_kwh)} kWh par an (section 5). Le premier levier est "
+      "donc le nombre de serveurs, plus que le modèle.")
+    p(f"**Bilan du modèle sur un an** : un entraînement du grand modèle ({num(theirs.loc[L, 'energy_kwh'], 2)} kWh) "
+      f"plus 10 millions de prédictions ({num(s_l['kwh_10M'], 1)} kWh), soit "
+      f"{num(theirs.loc[L, 'energy_kwh'] + s_l['kwh_10M'], 1)} kWh. Avec le petit modèle appelé directement, on "
+      f"descend à {num(replay.loc[S, 'energy_kwh'] + (direct.loc[S, 'kwh_10M'] if direct is not None else ev_o_batch.loc[S, 'kwh_10M']), 2)} kWh.")
+    # 3.5
+    h("3.5 Améliorations testées", 2)
+    p("Nous avons entraîné deux versions améliorées du petit modèle, avec les mêmes images et les mêmes "
+      "réglages de départ. Un « tour » (ou époque) est un passage complet sur toutes les images "
+      "d'entraînement.")
+    rows = [[f"{NAME[S]} (leur version)", int(replay.loc[S, "epochs"]), dur(replay.loc[S, "training_time_seconds"]),
+             num(replay.loc[S, "energy_kwh"] * 1000, 2), pct(replay.loc[S, "validation_accuracy"], 1),
              pct(ev_r.loc[S, "test_accuracy"]) if ev_r is not None and S in ev_r.index else "-",
              pct(ev_r.loc[S, "indep_accuracy"]) if ev_r is not None and S in ev_r.index else "-"]]
     for m in opt.index:
         e = ev_opt.loc[m] if ev_opt is not None and m in ev_opt.index else None
-        rows.append([f"`{m}`", int(opt.loc[m, "epochs"]), f"{num(opt.loc[m, 'training_time_seconds'])} s",
-                     num(opt.loc[m, "energy_kwh"] * 1000, 2), pct(opt.loc[m, "validation_accuracy"], 2),
-                     pct(e["test_accuracy"]) if e is not None else "-", pct(e["indep_accuracy"]) if e is not None else "-"])
-    table(["Variante", "Époques", "Durée", "Wh", "Validation", "Test", "Test indép."], rows,
-          [4.6, 1.6, 1.8, 1.6, 2.2, 2.2, 2.4], align="lrrrrrr")
+        rows.append([NAME[m], int(opt.loc[m, "epochs"]), dur(opt.loc[m, "training_time_seconds"]),
+                     num(opt.loc[m, "energy_kwh"] * 1000, 2), pct(opt.loc[m, "validation_accuracy"], 1),
+                     pct(e["test_accuracy"]) if e is not None else "-",
+                     f"**{pct(e['indep_accuracy'])}**" if e is not None else "-"])
+    table(["Version", "Tours", "Durée", "Énergie (Wh)", "Validation", "Test", "Test indépendant"], rows,
+          [5, 1.3, 1.7, 2, 2, 1.9, 2.7], align="lrrrrrr")
     bullets([
-        "`model_32_opt` : images réduites à 32 px **une seule fois** et gardées en mémoire. Leur pipeline relit "
-        "et redimensionne chaque JPEG 128 px à chaque époque. L'EarlyStopping passe aussi à une patience de "
-        "10 au lieu de 25.",
-        "`model_32_bn` : `model_32_opt` + BatchNormalization avec un momentum de 0,9. Avec le momentum par défaut "
-        "(0,99), notre premier essai restait à 50 % en validation : les images SDSS sont presque noires (pixel "
-        "moyen 0,019), donc la variance des activations est minuscule, et la moyenne mobile met des centaines "
-        "de pas à quitter sa valeur initiale.",
-        "Un premier réglage plus agressif (lots de 128, patience 8, baisse du taux d'apprentissage) arrêtait "
-        "l'entraînement trop tôt : 89,9 % en validation. Nous l'avons écarté (log conservé).",
+        "**Petit modèle optimisé** : le même modèle, mais les images sont réduites une seule fois au début, au "
+        "lieu d'être relues et réduites à chaque tour. Surtout, l'entraînement s'arrête dès qu'il ne progresse "
+        "plus depuis 10 tours, au lieu de 25.",
+        "**Petit modèle + normalisation** : le même, avec une couche de normalisation en plus, une technique "
+        "courante pour stabiliser l'apprentissage. Il a fallu l'adapter aux images SDSS, presque noires. Elle "
+        "n'apporte rien ici.",
+        "Un premier réglage plus agressif arrêtait l'entraînement trop tôt (89,9 % en validation) : nous "
+        "l'avons écarté.",
     ])
     if ev_opt is not None and "model_32_opt" in ev_opt.index:
         o = ev_opt.loc["model_32_opt"]
-        p(f"**Résultat.** `model_32_opt` consomme {pct(1 - opt.loc['model_32_opt', 'energy_kwh'] / replay.loc[S, 'energy_kwh'], 0)} "
-          f"d'énergie en moins que le rejeu de `{S}`, et "
-          f"{num(theirs.loc[L, 'energy_kwh'] / opt.loc['model_32_opt', 'energy_kwh'])} fois moins que `{L}`. Il "
-          f"obtient {pct(o['test_accuracy'])} en test et **{pct(o['indep_accuracy'])} sur le test indépendant** : "
-          "c'est le meilleur score mesuré dans cet audit. Le gain vient surtout de l'arrêt plus précoce. Le cache "
-          "des images ne réduit la durée d'une époque que d'environ "
-          f"{pct(1 - (opt.loc['model_32_opt', 'training_time_seconds'] / opt.loc['model_32_opt', 'epochs']) / (replay.loc[S, 'training_time_seconds'] / replay.loc[S, 'epochs']), 0)}"
-          ", car à 32 px le calcul est déjà très léger.")
-    figure(FIG / "report_training_energy.png", 16, "Figure 5. Énergie d'un entraînement complet, échelle logarithmique.")
+        p(f"**Résultat.** Le petit modèle optimisé consomme "
+          f"{pct(1 - opt.loc['model_32_opt', 'energy_kwh'] / replay.loc[S, 'energy_kwh'], 0)} d'énergie en moins "
+          f"que leur version, et {num(theirs.loc[L, 'energy_kwh'] / opt.loc['model_32_opt', 'energy_kwh'])} fois "
+          f"moins que le grand modèle. Il obtient **{pct(o['indep_accuracy'])} sur le test indépendant** : c'est le "
+          "meilleur score mesuré dans cet audit. Le gain vient surtout de l'arrêt plus précoce ; réduire les "
+          "images une seule fois fait gagner peu, car à 32 pixels le calcul est déjà très léger.")
+    figure(FIG / "report_training_energy.png", 16, "Figure 5. Énergie d'un entraînement complet (échelle logarithmique).")
     h("Recommandations pour le modèle", 3)
     table(["Action", "Effet attendu et justification"], [
-        [f"Production sur `{S}`", f"Entraînement ÷ {num(theirs.loc[L, 'energy_kwh'] / theirs.loc[S, 'energy_kwh'])}, "
-         "fichier 14 Mo → 250 Ko, aucun GPU nécessaire. Meilleure généralisation mesurée sur le test indépendant."],
-        ["Patience 10 au lieu de 25", f"Leur `{S}` s'arrête à l'époque 99 pour un meilleur modèle à l'époque 74 : "
-         "un quart des époques ne sert à rien. Même constat pour les autres modèles."],
-        ["Prétraitement en cache", "Le décodage JPEG et le redimensionnement sont faits une fois au lieu de 100. "
-         "On peut aussi stocker directement le dataset en 32 px."],
-        ["Une seule fonction de prétraitement", "Elle doit être partagée par l'entraînement, l'évaluation et le "
-         "site, pour que l'accuracy annoncée soit celle qui est servie (écart mesuré sur `model_32` : "
+        ["Passer au petit modèle", f"Entraînement {num(TRAIN_RATIO)} fois moins coûteux, fichier de 14 Mo → 250 Ko, "
+         "aucun serveur GPU nécessaire. Meilleur résultat sur des images nouvelles."],
+        ["Arrêter l'entraînement plus tôt", "Leur petit modèle s'entraîne pendant 99 tours alors que le meilleur "
+         "résultat est atteint au tour 74 : un quart du calcul ne sert à rien. Même constat pour les autres modèles."],
+        ["Préparer les images une seule fois", "Elles sont aujourd'hui relues et réduites à chaque tour, soit "
+         "environ 100 fois. On peut aussi les stocker directement à la bonne taille."],
+        ["Une seule façon de préparer les images", "La même pour l'entraînement, l'évaluation et le site, pour "
+         "que le score annoncé soit celui du service (écart mesuré sur le petit modèle : "
          f"{num((ev_o.loc[S, 'test_accuracy'] - ev_o.loc[S, 'test_accuracy_eval_script']) * 100, 1)} points)."],
-        ["Appel direct et lots en inférence", "Supprime la surcharge de `model.predict()` (mesuré : "
-         f"{RATIO_TXT}). Quantifier en int8 (TFLite) réduirait encore taille et calcul, au prix d'une "
-         "vérification de l'accuracy."],
-        ["Utiliser vraiment le GPU, ou pas de GPU", "Un GPU allumé mais inutilisé représente environ 24 % de "
-         "l'énergie mesurée. Il faut soit entraîner sur GPU (TensorFlow via WSL2), soit sur une machine sans GPU dédié."],
-        ["Rejeter les entrées hors domaine", "Vérifier la taille et l'échelle de l'image, et fixer un seuil de "
-         "confiance. Aujourd'hui, du bruit aléatoire est classé étoile à 94,5 %."],
-        ["Réentraîner seulement sur données nouvelles", "Le réentraînement hebdomadaire prévu n'apporte rien sur "
-         "un catalogue figé."],
-    ], [4.4, 12.2])
+        ["Appeler le modèle directement, par paquets", f"Mesuré : {RATIO_TXT}. Compresser le modèle (calculs "
+         "moins précis mais plus légers) réduirait encore la taille et le calcul, à condition de revérifier le "
+         "taux de réussite."],
+        ["Utiliser vraiment la carte graphique, ou s'en passer", "Une carte graphique allumée mais inutilisée "
+         "représente environ un quart de l'énergie mesurée."],
+        ["Refuser les images hors sujet", "Vérifier la taille de l'image et ne pas répondre quand le modèle "
+         "n'est pas sûr. Aujourd'hui, du bruit aléatoire est classé étoile à 94,5 %."],
+        ["Réentraîner seulement s'il y a de nouvelles données", "Le réentraînement chaque semaine n'apporte "
+         "rien sur un catalogue qui ne change pas."],
+    ], [4.6, 12])
 
 
 def website():
     h("4. Site web", 1)
     h("4.1 Vérification du fonctionnement", 2)
-    p("Le site V2 a été lancé en local (`web/app.py`, FastAPI) et testé dans un navigateur et par l'API.")
+    p("Nous avons lancé le site V2 sur notre machine et l'avons testé dans un navigateur et par son API "
+      "(l'accès automatisé prévu pour les clients).")
     table(["Test", "Résultat"], [
-        ["Lancement, 5 onglets, tableau des modèles, inventaire, schéma", "OK"],
-        ["Prédiction sur les 10 images d'exemple, 4 modèles", f"OK. `{L}` : 8/10 (2 étoiles classées galaxies, "
-         "à 89 % et 95 %). `model_32` : 8/10. `model_64` : 8/10. `model_128` : 7/10."],
-        ["Image invalide (texte encodé en base64)", "OK : erreur 400 avec un message clair"],
-        ["Nom de modèle inconnu", "**Erreur 500** : `KeyError` dans `run_prediction` (ligne 60). La vérification "
-         "existe dans `get_model`, mais elle est faite trop tard."],
-        ["Fichier de 46 Mo (PNG 3000×3000 de bruit)", "Accepté sans limite de taille, et classé « Étoile » à 94,5 %"],
-        ["Accès à un fichier hors du dossier `samples/`", "OK : refusé (404)"],
-        ["Galerie d'exemples", "Vide tant que `samples.zip` n'est pas extrait à la main"],
+        ["Ouverture du site, 5 onglets, tableaux, schéma", "OK"],
+        ["Prédiction sur les 10 images d'exemple, avec chaque modèle", "OK. Grand modèle : 8/10 (2 étoiles "
+         "classées galaxies). Petit modèle : 8/10. Modèle 64 px : 8/10. Modèle 128 px : 7/10."],
+        ["Envoi d'un fichier qui n'est pas une image", "OK : message d'erreur clair"],
+        ["Nom de modèle inconnu", "**Plantage du serveur (erreur 500)** : le nom est vérifié trop tard dans le code."],
+        ["Image de 46 Mo (bruit aléatoire)", "Acceptée sans limite de taille, et classée « Étoile » à 94,5 %"],
+        ["Tentative de lire un fichier du serveur hors du dossier prévu", "OK : refusé"],
+        ["Galerie d'exemples", "Vide tant que les images d'exemple ne sont pas décompressées à la main"],
     ], [6.5, 10.1])
     h("4.2 EcoIndex", 2)
-    p("ecoindex.fr n'analyse que des URL publiques, et le site tourne en local. Nous avons donc mesuré dans le "
-      "navigateur les trois grandeurs de l'EcoIndex : éléments du DOM, requêtes et poids transféré. Le score "
-      "est calculé avec la bibliothèque officielle `ecoindex-compute` 5.9.0 (GreenIT.fr / CNUMR). Les 5 onglets "
-      "sont des sections d'une **seule page** : tout est chargé à la première visite.")
-    rows = [[r["version"], r["page"], num(r["dom"]), num(r["requests"]), num(r["size_kb"], 1),
+    p("L'EcoIndex note une page de 0 à 100 selon trois critères : le nombre d'éléments qui composent la page, le "
+      "nombre de fichiers téléchargés (requêtes) et le poids total. Le site ecoindex.fr ne peut analyser que des "
+      "sites en ligne. Nous avons donc relevé ces trois valeurs dans le navigateur et calculé le score avec la "
+      "bibliothèque officielle de l'EcoIndex. Les 5 onglets du site sont dans une seule page : tout est chargé "
+      "dès la première visite.")
+    rows = [[r["version"], eco_label(r["page"]), num(r["dom"]), num(r["requests"]), num(r["size_kb"], 1),
              f"**{num(r['score'])} ({r['grade']})**", num(r["ges_g"], 2), num(r["water_cl"], 2)]
             for _, r in eco.iterrows()]
-    table(["Version", "État mesuré", "DOM", "Req.", "Ko", "Score", "gCO2e", "cl d'eau"], rows,
-          [2.7, 5.5, 1.1, 1, 1.3, 1.8, 1.4, 1.8], size=8, align="llrrrrrr")
-    figure(FIG / "report_ecoindex.png", 14.5, "Figure 6. Score EcoIndex mesuré, puis estimé après les optimisations proposées.")
+    table(["Version", "Situation", "Éléments", "Requêtes", "Poids (Ko)", "Score", "gCO2e", "cl d'eau"], rows,
+          [2.5, 4.4, 1.6, 1.7, 1.4, 1.6, 1.3, 1.5], size=8, align="llrrrrrr")
+    figure(FIG / "report_ecoindex.png", 14.5, "Figure 6. Score EcoIndex mesuré, puis estimé après les améliorations proposées.")
     p(f"La V2 passe de {num(eco_v1['score'])} ({eco_v1['grade']}) à {num(eco_v2['score'])} ({eco_v2['grade']}). "
-      f"Le poids passe de 35 à {num(eco_v2['size_kb'])} Ko, dont 198 Ko pour le schéma SVG "
-      "d'infrastructure, chargé même si l'onglet n'est jamais ouvert. Le DOM passe de 135 à 431 éléments.")
+      f"Son poids passe de 35 à {num(eco_v2['size_kb'])} Ko, dont 198 Ko pour le schéma de l'infrastructure, "
+      "chargé même si l'onglet n'est jamais ouvert. Le nombre d'éléments passe de 135 à 431.")
     h("4.3 Améliorations proposées", 2)
     table(["Action", "Gain attendu"], [
-        ["Charger le schéma seulement à l'ouverture de l'onglet Infrastructure (`loading=\"lazy\"` ou insertion en JS)",
-         "−198 Ko (−77 % du poids) sur chaque visite qui ne l'ouvre pas"],
-        ["Compresser les réponses (gzip ou brotli, `GZipMiddleware` de FastAPI)", "HTML 32 → 9 Ko, SVG 198 → 31 Ko"],
-        ["Une vignette unique (sprite) pour les 10 exemples, tableaux chargés à la demande",
-         "15 → 4 requêtes, DOM 431 → environ 330"],
-        ["Séparer les onglets en pages distinctes", "Chaque page ne porte que son contenu : DOM et poids de la page d'accueil divisés"],
-        ["Envoyer l'image en binaire (`multipart/form-data`) et la réduire côté navigateur à 128 px",
-         "Le base64 ajoute 33 % au poids envoyé. Une photo de 4 Mo devient environ 15 Ko après réduction."],
-        ["Désactiver « Comparer les 4 modèles » par défaut", "4 fois moins de calcul serveur par requête"],
-        ["En-têtes de cache sur les images et le schéma", "Les visites suivantes ne retéléchargent rien"],
+        ["Ne charger le schéma qu'à l'ouverture de l'onglet Infrastructure",
+         "−198 Ko (−77 % du poids) pour chaque visite qui ne l'ouvre pas"],
+        ["Compresser les fichiers envoyés par le serveur", "Page 32 → 9 Ko, schéma 198 → 31 Ko"],
+        ["Regrouper les 10 vignettes d'exemple en une seule image, charger les tableaux à la demande",
+         "15 → 4 requêtes, 431 → environ 330 éléments"],
+        ["Faire une page par onglet", "Chaque page ne porte que son contenu : la page d'accueil devient bien plus légère"],
+        ["Envoyer l'image telle quelle (et non convertie en texte) et la réduire à 128 px dans le navigateur",
+         "La conversion en texte ajoute 33 % au poids. Une photo de 4 Mo devient environ 15 Ko une fois réduite."],
+        ["Désactiver « Comparer les 4 modèles » par défaut", "4 fois moins de calcul sur le serveur par requête"],
+        ["Laisser le navigateur garder les images et le schéma en mémoire (cache)",
+         "Les visites suivantes ne retéléchargent rien"],
     ], [9.6, 7])
     h("4.4 Extrapolation et limites", 2)
     visits = CLIENTS_PER_YEAR
-    p(f"Hypothèse : chacun des 10 M clients charge la page une fois et fait une prédiction, soit 10 M pages vues par "
-      f"an. Avec l'EcoIndex mesuré ({num(eco_v2_pred['ges_g'], 2)} gCO2e et {num(eco_v2_pred['water_cl'], 2)} cl "
-      f"d'eau par page après une prédiction), cela donne **{num(visits * eco_v2_pred['ges_g'] / 1e6, 1)} tCO2e** et "
-      f"**{num(visits * eco_v2_pred['water_cl'] / 1e5, 0)} m³ d'eau par an**. Après les optimisations "
-      f"({num(eco_best['ges_g'], 2)} g par page) : {num(visits * eco_best['ges_g'] / 1e6, 1)} tCO2e, soit "
+    p(f"Hypothèse : chacun des 10 millions de clients ouvre la page une fois et fait une prédiction, soit "
+      f"10 millions de pages vues par an. Avec l'EcoIndex mesuré ({num(eco_v2_pred['ges_g'], 2)} gCO2e et "
+      f"{num(eco_v2_pred['water_cl'], 2)} cl d'eau par page après une prédiction), cela donne "
+      f"**{num(visits * eco_v2_pred['ges_g'] / 1e6, 1)} tCO2e** et **{num(visits * eco_v2_pred['water_cl'] / 1e5, 0)} m³ "
+      f"d'eau par an**. Après les améliorations ({num(eco_best['ges_g'], 2)} g par page) : "
+      f"{num(visits * eco_best['ges_g'] / 1e6, 1)} tCO2e, soit "
       f"{num(visits * (eco_v2_pred['ges_g'] - eco_best['ges_g']) / 1e6, 1)} t de moins.")
     p("Limites de cette estimation :")
     bullets([
-        "L'EcoIndex est un **modèle statistique** construit sur des sites publics. Il convertit trois grandeurs "
-        "en impact moyen de cycle de vie : terminal, réseau, centre de données, fabrication comprise. Il ne mesure "
-        "rien de spécifique à ce site, et son facteur ne dépend pas du mix électrique français.",
-        "Il **ignore le calcul côté serveur** : l'inférence du CNN, le chargement des modèles et l'option 4 modèles.",
-        "Il ignore l'**envoi** de l'image : une photo de plusieurs Mo pèse plus que toute la page.",
-        "La mesure est faite en local, sans compression, réseau, CDN ni cache. Un visiteur qui revient ne "
+        "L'EcoIndex est un **modèle statistique**, construit à partir de nombreux sites publics. Il transforme "
+        "trois mesures en impact moyen (appareil du visiteur, réseau, serveurs, fabrication comprise). Il ne "
+        "mesure rien de propre à ce site et ne tient pas compte de l'électricité française, peu carbonée.",
+        "Il **ignore le calcul côté serveur** : les prédictions de l'IA et l'option « 4 modèles ».",
+        "Il ignore l'**envoi** de l'image par le visiteur : une photo de plusieurs Mo pèse plus que toute la page.",
+        "La mesure est faite sur notre machine, sans compression ni cache : un visiteur qui revient ne "
         "retélécharge pas tout.",
-        "Les clients API (observatoires, laboratoires) n'affichent jamais la page. Le nombre réel de pages vues "
-        "est sans doute bien inférieur à 10 M, et les prédictions par client bien supérieures à 1.",
-        "Le score dépend fortement du DOM (pondération ×3) : regrouper 5 onglets dans une page pénalise le "
-        "score même si chaque onglet est léger.",
+        "Les clients API (observatoires, laboratoires) n'ouvrent jamais la page. Le nombre réel de pages vues est "
+        "sans doute bien inférieur à 10 millions, et le nombre de prédictions par client bien supérieur à 1.",
+        "Le nombre d'éléments compte beaucoup dans le score : regrouper 5 onglets dans une page le pénalise, même "
+        "si chaque onglet est léger.",
     ])
 
 
@@ -704,20 +755,22 @@ def infrastructure():
     h("5. Infrastructure", 1)
     h("5.1 Données et hypothèses", 2)
     p("Les quantités et les horaires viennent de leur tableur (onglets « Inventaire Parc IT » et « Horaires "
-      "d'utilisation »). **Le tableur ne donne aucune puissance.** Nous avons donc recherché pour chaque "
-      "équipement des valeurs publiées : fiche énergie UE (EPREL), base ENERGY STAR, résultats SPECpower, "
-      "fiches constructeur et tests de consommation. Une puissance d'alimentation (PSU, adaptateur, onduleur) "
-      "est une capacité, pas une consommation : nous ne l'avons jamais utilisée comme telle.")
+      "d'utilisation »). **Le tableur ne donne aucune puissance.** Nous avons donc cherché, pour chaque "
+      "équipement, des valeurs publiées : étiquette énergie européenne (EPREL), base ENERGY STAR, fiches "
+      "constructeur et tests de consommation. La puissance maximale d'une alimentation n'est pas sa "
+      "consommation réelle : nous ne l'avons jamais utilisée comme telle.")
+    p("Consommation annuelle = quantité × puissance × heures d'utilisation, en distinguant les heures "
+      "d'activité, de veille et d'arrêt.")
     rows = [[r["equipement"], int(r["quantite"]), r["profil"].replace(" + ", "\n+ "), r["source"], r["confiance"]]
             for _, r in infra.iterrows()]
     table(["Équipement", "Qté", "Profil annuel (W × h)", "Source de la puissance", "Confiance"], rows,
           [3.6, 0.9, 3.4, 7.2, 1.5], size=7.5)
-    p(f"Prix de l'électricité : **{num(PRICE_HT, 2)} €/kWh HT**, et {num(PRICE_TTC, 2)} €/kWh TTC. C'est le prix moyen "
-      "tout compris du Tarif Bleu professionnel au 1er août 2026 (CRE, délibération 2026-147). Une entreprise "
-      "récupère la TVA, donc le HT est le coût réel.")
+    p(f"Prix de l'électricité : **{num(PRICE_HT, 2)} €/kWh HT**, soit {num(PRICE_TTC, 2)} €/kWh TTC. C'est le prix "
+      "moyen tout compris du tarif réglementé professionnel au 1er août 2026 (CRE, délibération 2026-147). Une "
+      "entreprise récupère la TVA : le prix HT est son coût réel.")
     p(f"Facteur d'émission : **{num(ADEME * 1000)} gCO2e/kWh** (ADEME Base Empreinte, électricité 2024, mix moyen, "
-      "consommation, ID 43642). Pour comparaison, RTE donne 20 gCO2e/kWh pour les seules émissions directes de "
-      "2025.")
+      "consommation). Pour comparaison, RTE donne 20 gCO2e/kWh en ne comptant que les émissions des centrales "
+      "en 2025.")
     h("5.2 Consommation, facture et émissions", 2)
     rows = []
     for cat, r in infra_cat.iterrows():
@@ -732,85 +785,91 @@ def infrastructure():
     gpu_name = [e for e in srv.index if e.startswith("Dell PowerEdge R760xa")][0]
     inf_name = [e for e in srv.index if e.startswith("Dell PowerEdge R660xs")][0]
     p(f"Les **serveurs** représentent {pct(infra_cat.loc['Serveurs locaux', 'part'], 0)} de la consommation. "
-      f"Le serveur GPU à lui seul consomme {num(srv.loc[gpu_name, 'kwh_an'])} kWh/an "
-      f"({pct(srv.loc[gpu_name, 'part'], 0)}) : il est allumé 8 760 h pour 312 h d'entraînement, avec environ "
-      f"210 W au repos (L40S comprise). Les deux serveurs d'inférence consomment {num(srv.loc[inf_name, 'kwh_an'])} kWh/an "
-      "pour une charge moyenne de 0,3 requête par seconde. Les écrans viennent ensuite "
-      f"({pct(infra_cat.loc['Écrans', 'part'], 0)}) : 14 écrans de classe F à 23,9 W.")
-    p(f"Ce calcul ne compte **pas la climatisation** de la salle serveur, absente du tableur. Une baie qui "
-      f"dégage en continu 0,5 kW doit être refroidie. Avec le PUE moyen des centres de données (1,56, Uptime "
-      f"Institute 2024), il faudrait ajouter environ "
+      f"Le serveur GPU consomme à lui seul {num(srv.loc[gpu_name, 'kwh_an'])} kWh par an "
+      f"({pct(srv.loc[gpu_name, 'part'], 0)}) : il reste allumé toute l'année (8 760 h) pour 312 h "
+      f"d'entraînement, et consomme environ 210 W même au repos. Les deux serveurs de prédiction consomment "
+      f"{num(srv.loc[inf_name, 'kwh_an'])} kWh par an pour une requête toutes les 3 secondes en moyenne. Les "
+      f"écrans viennent ensuite ({pct(infra_cat.loc['Écrans', 'part'], 0)}) : 14 écrans de classe F à 23,9 W.")
+    p("Ce calcul ne compte **pas la climatisation** de la salle serveur, absente du tableur. Pour 1 kWh "
+      "consommé par les serveurs, un centre de données moyen en consomme 0,56 de plus pour le refroidissement "
+      "et les pertes (Uptime Institute 2024). Il faudrait donc ajouter environ "
       f"{num(infra_cat.loc[['Serveurs locaux', 'Stockage local', 'Alimentation secourue'], 'kwh_an'].sum() * 0.56)} "
-      "kWh/an. Une petite salle serveur est en général moins efficace qu'un centre de données.")
+      "kWh par an, et sans doute plus : une petite salle serveur est en général moins efficace qu'un centre de "
+      "données.")
     h("5.3 Actions proposées", 2)
-    rows = [[r["action"], num(r["kwh_economises"]), num(r["eur_ht"]), num(r["eur_ttc"]), num(r["kgco2e"], 1),
-             pct(r["part_du_total"], 0)] for _, r in actions.iterrows()]
+    rows = [[clean_action(r["action"]), num(r["kwh_economises"]), num(r["eur_ht"]), num(r["eur_ttc"]),
+             num(r["kgco2e"], 1), pct(r["part_du_total"], 0)] for _, r in actions.iterrows()]
     table(["Action", "kWh / an", "€ HT", "€ TTC", "kgCO2e", "Part du total"], rows,
           [8.4, 1.6, 1.4, 1.5, 1.7, 2], align="lrrrrr")
     a1 = actions.iloc[0]
     h("Détail de l'action A1 : supprimer le serveur GPU", 3)
-    p(f"Le R760xa consomme {num(srv.loc[gpu_name, 'kwh_an'])} kWh/an : 6 h/semaine à environ 650 W, plus "
-      f"162 h/semaine au repos à environ 210 W. On évite aussi environ 3 % de pertes dans l'onduleur. "
-      f"Économie : **{num(a1['kwh_economises'])} kWh/an**, soit {num(a1['eur_ht'])} € HT "
-      f"({num(a1['eur_ttc'])} € TTC) et **{num(a1['kgco2e'], 1)} kgCO2e par an**. "
+    p(f"Le serveur GPU consomme {num(srv.loc[gpu_name, 'kwh_an'])} kWh par an : 6 h par semaine à environ "
+      "650 W pendant l'entraînement, et 162 h par semaine au repos à environ 210 W. On évite aussi environ 3 % "
+      f"de pertes dans l'onduleur. Économie : **{num(a1['kwh_economises'])} kWh par an**, soit "
+      f"{num(a1['eur_ht'])} € HT ({num(a1['eur_ttc'])} € TTC) et **{num(a1['kgco2e'], 1)} kgCO2e par an**. "
       f"C'est {pct(a1['part_du_total'], 0)} de la consommation du parc.")
-    p(f"Ce serveur n'est pas nécessaire. Nous avons entraîné `{S}` en {num(replay.loc[S, 'training_time_seconds'])} s "
-      f"sur un ordinateur portable, sans GPU. AstroSort a entraîné `{L}` en "
-      f"{num(theirs.loc[L, 'training_time_seconds'] / 60)} min sur un PC de bureau, lui aussi sans réellement "
-      "utiliser son GPU. Les 3 stations Dell Precision suffisent. Le plus gros gain n'apparaît d'ailleurs pas dans ce calcul : "
-      "ne pas acheter un serveur à 14 900 € et une carte L40S, c'est éviter leur empreinte de fabrication, "
-      "qui dépasse largement leur consommation annuelle.")
-    p("Si le serveur est conservé (action A1 bis), il faut l'éteindre hors des fenêtres d'entraînement, par "
-      "Wake-on-LAN ou par l'iDRAC. Cela économise déjà "
-      f"{num(actions.iloc[1]['kwh_economises'])} kWh/an.")
+    p(f"Ce serveur n'est pas nécessaire. Nous avons entraîné le petit modèle en "
+      f"{dur(replay.loc[S, 'training_time_seconds'])} sur un ordinateur portable, sans carte graphique. AstroSort "
+      f"a entraîné le grand modèle en {dur(theirs.loc[L, 'training_time_seconds'])} sur un PC de bureau, sans "
+      "vraiment utiliser sa carte graphique non plus. Les 3 stations de calcul déjà prévues suffisent. Le plus "
+      "gros gain n'apparaît d'ailleurs pas dans ce calcul : ne pas acheter un serveur à 14 900 € et sa carte "
+      "graphique, c'est éviter leur fabrication, dont l'impact dépasse largement leur consommation annuelle.")
+    p("Si le serveur est conservé (action A1 bis), il faut l'éteindre en dehors des entraînements et le "
+      f"rallumer à distance quand on en a besoin. Cela économise déjà {num(actions.iloc[1]['kwh_economises'])} "
+      "kWh par an.")
     h("5.4 Remarques sur le tableur", 2)
     bullets([
-        "Il manque la colonne puissance (W), pourtant nécessaire à toute estimation de consommation.",
-        "Il manque la climatisation de la salle serveur, et le PC sur lequel les modèles ont vraiment été entraînés.",
-        "Horaires : « 9 h-18 h » comptés 1 760 h/an pour les postes (8 h × 220 j) mais 1 980 h pour l'imprimante "
-        "(9 h × 220 j). La règle de calcul n'est pas la même partout.",
-        "Les sources sont des pages produit (prix, caractéristiques) : il faudrait aussi y mettre les fiches de "
-        "consommation (EPREL, ENERGY STAR).",
+        "Il manque la colonne puissance (W), pourtant indispensable pour estimer la consommation.",
+        "Il manque la climatisation de la salle serveur, et le PC sur lequel les modèles ont réellement été entraînés.",
+        "Les horaires « 9 h-18 h » donnent 1 760 h par an pour les postes (8 h × 220 jours) mais 1 980 h pour "
+        "l'imprimante (9 h × 220 jours) : la règle de calcul n'est pas la même partout.",
+        "Les sources citées sont des pages produit (prix, caractéristiques) : il faudrait aussi y mettre les "
+        "fiches de consommation (EPREL, ENERGY STAR).",
     ])
 
 
 def recommendations():
     h("6. Synthèse des recommandations", 1)
     table(["Priorité", "Recommandation", "Axe", "Effort"], [
-        ["1", f"Production sur `{S}` ; retirer `{L}` du site et de l'offre", "IA", "faible"],
-        ["1", "Supprimer le serveur GPU, entraîner sur les stations ML", "Infra", "faible"],
-        ["1", "Afficher une accuracy de test, mesurée sur un jeu indépendant, et non la validation", "Service", "faible"],
-        ["2", "Prétraitement unique partagé par l'entraînement, l'évaluation et le site", "IA", "faible"],
-        ["2", "Appel direct du modèle, lots pour l'API, quantification int8", "IA", "moyen"],
-        ["2", "Un seul serveur d'inférence actif, le second en secours à froid", "Infra", "faible"],
-        ["2", "Schéma chargé à la demande, compression, sprite, image envoyée en binaire et réduite", "Site", "faible"],
-        ["3", "Patience 10, données prétraitées en cache, réentraînement seulement sur données nouvelles", "IA", "faible"],
-        ["3", "Rejet des images hors domaine, limite de taille, correction de l'erreur 500", "Site", "faible"],
+        ["1", "Mettre le petit modèle en production ; retirer le grand du site et de l'offre", "IA", "faible"],
+        ["1", "Supprimer le serveur GPU et entraîner sur les stations de calcul existantes", "Infra", "faible"],
+        ["1", "Afficher un taux de réussite mesuré sur des images nouvelles, et non le score de validation",
+         "Service", "faible"],
+        ["2", "Préparer les images de la même façon pour l'entraînement, l'évaluation et le site", "IA", "faible"],
+        ["2", "Appeler le modèle directement, traiter les images par paquets pour l'API, compresser le modèle",
+         "IA", "moyen"],
+        ["2", "Un seul serveur de prédiction allumé, le second en secours éteint", "Infra", "faible"],
+        ["2", "Site : schéma chargé à la demande, fichiers compressés, vignettes regroupées, image réduite avant envoi",
+         "Site", "faible"],
+        ["3", "Arrêter l'entraînement plus tôt, préparer les images une seule fois, réentraîner seulement sur "
+         "données nouvelles", "IA", "faible"],
+        ["3", "Refuser les images hors sujet, limiter la taille des fichiers, corriger le plantage (erreur 500)",
+         "Site", "faible"],
         ["3", "Compléter le tableur : puissances, climatisation, horaires cohérents", "Infra", "faible"],
     ], [1.6, 10.6, 1.9, 2.5])
 
 
 def annex():
     h("Annexe A. Reproduire l'audit", 1)
-    p("Les scripts sont dans `audit/scripts/`. Ils importent le code d'AstroSort tel quel et écrivent dans "
-      "`audit/results/`.")
-    table(["Script", "Rôle"], [
-        ["`01_download.py`", "retélécharge le dataset avec `download_dataset.py` (20 connexions)"],
-        ["`01b_independent_test.py`", "construit le jeu de test indépendant (fin de catalogue)"],
-        ["`02_replay_training.py`", "rejoue `train_models.py` sous CodeCarbon"],
-        ["`03_evaluate.py`", "test, test indépendant, matrices de confusion, énergie des prédictions"],
-        ["`03b_direct_call.py`", "énergie d'une prédiction avec appel direct du modèle"],
-        ["`04_train_optimized.py`", "variantes optimisées de `model_32`"],
-        ["`05_ecoindex.py`", "EcoIndex (bibliothèque officielle) à partir des mesures navigateur"],
-        ["`06_infrastructure.py`", "consommation, facture, émissions et actions de l'infrastructure"],
-        ["`07_figures.py`, `08_report.py`", "figures et ce rapport"],
-        ["`run_all.sh`", "enchaîne les mesures une par une (jamais deux mesures CodeCarbon en parallèle)"],
-    ], [5, 11.6])
+    p("Toutes les mesures de ce rapport sont produites par des scripts fournis dans le dossier « audit », qui "
+      "réutilisent le code d'AstroSort sans le modifier. Les résultats bruts (tableaux de chiffres, mesures "
+      "CodeCarbon) y sont aussi. Les étapes, dans l'ordre :")
+    bullets([
+        "retélécharger les images d'entraînement avec leur outil ;",
+        "construire le test indépendant (1 500 images d'autres zones du ciel) ;",
+        "refaire leurs entraînements en mesurant l'énergie ;",
+        "évaluer les modèles et mesurer l'énergie des prédictions des trois façons ;",
+        "entraîner les versions améliorées du petit modèle ;",
+        "calculer l'EcoIndex du site ;",
+        "calculer la consommation, la facture et les émissions de l'infrastructure ;",
+        "produire les figures et ce rapport.",
+    ], style="List Number")
+    p("Les mesures sont lancées une par une, jamais deux en même temps, pour ne pas fausser CodeCarbon.")
     h("Annexe B. Sources", 1)
     bullets([
         "Énoncé du projet : TI516B Numérique Durable, Projet 2026-2027 (M. S. Benhelal).",
-        "SDSS SkyServer DR17 (SQL Search) et DR18 (ImgCutout) : skyserver.sdss.org.",
-        "CodeCarbon 3.3.3 : codecarbon.io ; EcoIndex : ecoindex.fr, bibliothèque `ecoindex-compute` 5.9.0.",
+        "SDSS SkyServer DR17 (recherche) et DR18 (images) : skyserver.sdss.org.",
+        "CodeCarbon 3.3.3 : codecarbon.io ; EcoIndex : ecoindex.fr, bibliothèque officielle ecoindex-compute 5.9.0.",
         "Prix de l'électricité : CRE, délibération 2026-147 du 15/07/2026, TRVE au 1er août 2026 "
         "(cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-147_TRVE.pdf).",
         "Facteur d'émission : ADEME Base Empreinte, « Électricité 2024, mix moyen, consommation », ID 43642 "
