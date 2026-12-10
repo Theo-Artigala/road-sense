@@ -1,0 +1,3 @@
+model,resolution,parameters,epochs,best_epoch,training_time_seconds,model_size_bytes,validation_accuracy,validation_loss,energy_kwh,emissions_kg_co2
+model_32_opt,32,15490,44,34,62.45,256379,0.9833,0.0699,0.001384522345140618,5.7374605982627206e-05
+model_32_bn,32,15826,21,11,58.45,304377,0.978,0.0794,0.001320741554360997,5.4731530012719716e-05

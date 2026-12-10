@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "web.app"],
       "port": 8000
+    },
+    {
+      "name": "astrosort-web-audit",
+      "runtimeExecutable": "C:/Users/gaspa/va/Scripts/python.exe",
+      "runtimeArgs": ["C:/Users/gaspa/astro_audit/Projet/web/app.py"],
+      "port": 8000
     }
   ]
 }

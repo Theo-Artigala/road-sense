@@ -1,0 +1,10 @@
+model,source,kwh,val
+model_128_large,AstroSort,0.238562,0.9913
+model_128,AstroSort,0.065086,0.9033
+model_128,rejeu audit,0.052734,0.9067
+model_64,AstroSort,0.013219,0.9693
+model_64,rejeu audit,0.013245,0.9747
+model_32,AstroSort,0.003004,0.9833
+model_32,rejeu audit,0.003186,0.986
+model_32_opt,optimisé audit,0.001384522345140618,0.9833
+model_32_bn,optimisé audit,0.001320741554360997,0.978

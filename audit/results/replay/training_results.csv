@@ -1,0 +1,4 @@
+model,resolution,convolution_layers,pooling_layers,filters,parameters,epochs,best_epoch,training_time_seconds,model_size_bytes,train_accuracy,validation_accuracy,validation_loss,energy_kwh,emissions_kg_co2,emissions_g_co2
+model_32,32,6,3,"[16, 16, 16, 16, 16, 32]",15490,92,67,139.74,256379,0.9856,0.986,0.0604,0.003186,0.000132,0.132
+model_64,64,4,2,"[16, 16, 32, 32]",17778,158,133,543.81,270597,0.9727,0.9747,0.0908,0.013245,0.000549,0.549
+model_128,128,2,2,"[32, 64]",21538,200,198,2270.32,304615,0.92,0.9067,0.2378,0.052734,0.002185,2.185

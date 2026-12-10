@@ -1,0 +1,9 @@
+[
+ {"version": "V1 (premier envoi)", "page": "/ chargement initial", "dom": 135, "requests": 13, "size_kb": 35.0},
+ {"version": "V1 (premier envoi)", "page": "/ après une prédiction (Comparer les 4 modèles)", "dom": 181, "requests": 15, "size_kb": 38.67},
+ {"version": "V2 (version auditée)", "page": "/ chargement initial (5 onglets dans une seule page)", "dom": 431, "requests": 15, "size_kb": 256.53},
+ {"version": "V2 (version auditée)", "page": "/ après une prédiction (Comparer les 4 modèles)", "dom": 482, "requests": 17, "size_kb": 260.21},
+ {"version": "V2 optimisée (estimation)", "page": "schéma chargé seulement à l'ouverture de l'onglet Infrastructure", "dom": 431, "requests": 14, "size_kb": 58.2},
+ {"version": "V2 optimisée (estimation)", "page": "+ compression gzip (HTML 32->9 Ko, JSON)", "dom": 431, "requests": 14, "size_kb": 33.5},
+ {"version": "V2 optimisée (estimation)", "page": "+ 10 vignettes regroupées en 1 sprite, tableaux infra/modèles chargés à la demande", "dom": 330, "requests": 4, "size_kb": 30.0}
+]

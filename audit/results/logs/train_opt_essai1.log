@@ -1,0 +1,73 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796287042.753711   39100 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796287044.177020   39100 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[codecarbon WARNING @ 09:37:25] Multiple instances of codecarbon are allowed to run at the same time.
+C:\Users\gaspa\va\Lib\site-packages\keras\src\trainers\epoch_iterator.py:74: UserWarning: `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset. The Dataset is expected to already be shuffled (via `.shuffle(buffer_size)`).
+  self.data_adapter = data_adapters.get_data_adapter(
+Epoch 1/60
+55/55 - 2s - 34ms/step - accuracy: 0.5999 - loss: 0.6557 - val_accuracy: 0.6320 - val_loss: 0.6095 - learning_rate: 0.0010
+Epoch 2/60
+55/55 - 1s - 14ms/step - accuracy: 0.8193 - loss: 0.4921 - val_accuracy: 0.7233 - val_loss: 0.6032 - learning_rate: 0.0010
+Epoch 3/60
+55/55 - 1s - 14ms/step - accuracy: 0.8884 - loss: 0.3424 - val_accuracy: 0.8547 - val_loss: 0.3786 - learning_rate: 0.0010
+Epoch 4/60
+55/55 - 1s - 14ms/step - accuracy: 0.9149 - loss: 0.2381 - val_accuracy: 0.8927 - val_loss: 0.2878 - learning_rate: 0.0010
+Epoch 5/60
+55/55 - 1s - 15ms/step - accuracy: 0.9299 - loss: 0.2000 - val_accuracy: 0.8780 - val_loss: 0.3162 - learning_rate: 0.0010
+Epoch 6/60
+55/55 - 1s - 16ms/step - accuracy: 0.9391 - loss: 0.1830 - val_accuracy: 0.8420 - val_loss: 0.3875 - learning_rate: 0.0010
+Epoch 7/60
+55/55 - 1s - 15ms/step - accuracy: 0.9471 - loss: 0.1599 - val_accuracy: 0.8540 - val_loss: 0.4021 - learning_rate: 0.0010
+Epoch 8/60
+55/55 - 1s - 15ms/step - accuracy: 0.9520 - loss: 0.1492 - val_accuracy: 0.8647 - val_loss: 0.3658 - learning_rate: 5.0000e-04
+Epoch 9/60
+55/55 - 1s - 14ms/step - accuracy: 0.9467 - loss: 0.1541 - val_accuracy: 0.8840 - val_loss: 0.3036 - learning_rate: 5.0000e-04
+Epoch 10/60
+55/55 - 1s - 13ms/step - accuracy: 0.9529 - loss: 0.1468 - val_accuracy: 0.8860 - val_loss: 0.3148 - learning_rate: 5.0000e-04
+Epoch 11/60
+55/55 - 1s - 15ms/step - accuracy: 0.9534 - loss: 0.1450 - val_accuracy: 0.8947 - val_loss: 0.2803 - learning_rate: 2.5000e-04
+Epoch 12/60
+55/55 - 1s - 14ms/step - accuracy: 0.9514 - loss: 0.1417 - val_accuracy: 0.8573 - val_loss: 0.3837 - learning_rate: 2.5000e-04
+Epoch 13/60
+55/55 - 1s - 14ms/step - accuracy: 0.9561 - loss: 0.1392 - val_accuracy: 0.8713 - val_loss: 0.3484 - learning_rate: 2.5000e-04
+Epoch 14/60
+55/55 - 1s - 16ms/step - accuracy: 0.9541 - loss: 0.1373 - val_accuracy: 0.8987 - val_loss: 0.2759 - learning_rate: 2.5000e-04
+Epoch 15/60
+55/55 - 1s - 16ms/step - accuracy: 0.9550 - loss: 0.1343 - val_accuracy: 0.8853 - val_loss: 0.3106 - learning_rate: 2.5000e-04
+Epoch 16/60
+55/55 - 1s - 17ms/step - accuracy: 0.9576 - loss: 0.1371 - val_accuracy: 0.8967 - val_loss: 0.2810 - learning_rate: 2.5000e-04
+Epoch 17/60
+55/55 - 1s - 15ms/step - accuracy: 0.9589 - loss: 0.1308 - val_accuracy: 0.8713 - val_loss: 0.3419 - learning_rate: 2.5000e-04
+Epoch 18/60
+55/55 - 1s - 14ms/step - accuracy: 0.9593 - loss: 0.1292 - val_accuracy: 0.8733 - val_loss: 0.3353 - learning_rate: 1.2500e-04
+Epoch 19/60
+55/55 - 1s - 14ms/step - accuracy: 0.9594 - loss: 0.1312 - val_accuracy: 0.8893 - val_loss: 0.3002 - learning_rate: 1.2500e-04
+Epoch 20/60
+55/55 - 1s - 16ms/step - accuracy: 0.9643 - loss: 0.1231 - val_accuracy: 0.8833 - val_loss: 0.3144 - learning_rate: 1.2500e-04
+Epoch 21/60
+55/55 - 1s - 15ms/step - accuracy: 0.9597 - loss: 0.1262 - val_accuracy: 0.8973 - val_loss: 0.2821 - learning_rate: 6.2500e-05
+Epoch 22/60
+55/55 - 1s - 14ms/step - accuracy: 0.9589 - loss: 0.1292 - val_accuracy: 0.8873 - val_loss: 0.3041 - learning_rate: 6.2500e-05
+C:\Users\gaspa\va\Lib\site-packages\keras\src\trainers\epoch_iterator.py:74: UserWarning: `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset. The Dataset is expected to already be shuffled (via `.shuffle(buffer_size)`).
+  self.data_adapter = data_adapters.get_data_adapter(
+{'model': 'model_32_opt', 'resolution': 32, 'parameters': 15490, 'epochs': 22, 'best_epoch': 14, 'training_time_seconds': 30.65, 'model_size_bytes': 256378, 'validation_accuracy': 0.8987, 'validation_loss': 0.2759, 'energy_kwh': 0.0006343046615371508, 'emissions_kg_co2': 2.6285585174099528e-05}
+Epoch 1/60
+55/55 - 3s - 61ms/step - accuracy: 0.8490 - loss: 0.3572 - val_accuracy: 0.5000 - val_loss: 0.7857 - learning_rate: 0.0010
+Epoch 2/60
+55/55 - 2s - 31ms/step - accuracy: 0.9494 - loss: 0.1514 - val_accuracy: 0.5000 - val_loss: 1.1253 - learning_rate: 0.0010
+Epoch 3/60
+55/55 - 2s - 34ms/step - accuracy: 0.9637 - loss: 0.1185 - val_accuracy: 0.5000 - val_loss: 1.6375 - learning_rate: 0.0010
+Epoch 4/60
+55/55 - 2s - 34ms/step - accuracy: 0.9697 - loss: 0.1011 - val_accuracy: 0.5000 - val_loss: 2.6842 - learning_rate: 0.0010
+Epoch 5/60
+55/55 - 2s - 33ms/step - accuracy: 0.9720 - loss: 0.0907 - val_accuracy: 0.5000 - val_loss: 3.2097 - learning_rate: 5.0000e-04
+Epoch 6/60
+55/55 - 2s - 33ms/step - accuracy: 0.9740 - loss: 0.0881 - val_accuracy: 0.5000 - val_loss: 3.5944 - learning_rate: 5.0000e-04
+Epoch 7/60
+55/55 - 2s - 33ms/step - accuracy: 0.9753 - loss: 0.0827 - val_accuracy: 0.5000 - val_loss: 3.9108 - learning_rate: 5.0000e-04
+Epoch 8/60
+55/55 - 2s - 32ms/step - accuracy: 0.9763 - loss: 0.0813 - val_accuracy: 0.5000 - val_loss: 4.0259 - learning_rate: 2.5000e-04
+Epoch 9/60
+55/55 - 2s - 33ms/step - accuracy: 0.9793 - loss: 0.0772 - val_accuracy: 0.5000 - val_loss: 3.8107 - learning_rate: 2.5000e-04
+{'model': 'model_32_bn', 'resolution': 32, 'parameters': 15826, 'epochs': 9, 'best_epoch': 1, 'training_time_seconds': 28.11, 'model_size_bytes': 304383, 'validation_accuracy': 0.5, 'validation_loss': 0.7857, 'energy_kwh': 0.0006047523720867075, 'emissions_kg_co2': 2.506093829927316e-05}

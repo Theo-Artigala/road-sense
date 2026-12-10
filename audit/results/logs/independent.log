@@ -1,0 +1,8 @@
+galaxy candidats : 1500
+galaxy images valides : 1500
+star candidats : 1500
+star images valides : 1500
+class
+galaxy    750
+star      750
+dtype: int64
